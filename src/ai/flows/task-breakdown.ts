@@ -11,6 +11,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { estimateTaskComplexity, type TaskComplexityInput, type TaskComplexityOutput } from './task-complexity';
 
 const TaskBreakdownInputSchema = z.object({
   projectRequirement: z
@@ -19,32 +20,59 @@ const TaskBreakdownInputSchema = z.object({
 });
 export type TaskBreakdownInput = z.infer<typeof TaskBreakdownInputSchema>;
 
+const TaskSchema = z.object({
+  title: z.string().describe('The title of the task.'),
+  owner: z
+    .string()
+    .describe(
+      'The person responsible for completing the task. Should be the name of a person.'
+    ),
+  deadline: z.string().describe('The deadline for the task (ISO date).'),
+  description: z.string().describe('A short description of the task.'),
+});
+
 const TaskBreakdownOutputSchema = z.object({
   tasks: z
-    .array(
-      z.object({
-        title: z.string().describe('The title of the task.'),
-        owner: z
-          .string()
-          .describe(
-            'The person responsible for completing the task. Should be the name of a person.'
-          ),
-        deadline: z.string().describe('The deadline for the task (ISO date).'),
-      })
-    )
+    .array(TaskSchema.merge(z.object({
+        estimatedHours: z.number(),
+        complexity: z.enum(['Low', 'Medium', 'High']),
+    })))
     .describe('A list of tasks generated from the project requirement.'),
 });
 export type TaskBreakdownOutput = z.infer<typeof TaskBreakdownOutputSchema>;
 
-export async function taskBreakdown(input: TaskBreakdownInput): Promise<TaskBreakdownOutput> {
-  return taskBreakdownFlow(input);
+
+export async function taskBreakdown(
+  input: TaskBreakdownInput
+): Promise<TaskBreakdownOutput> {
+  const breakdownResult = await taskBreakdownFlow(input);
+
+  const complexityPromises = breakdownResult.tasks.map(task => {
+    const complexityInput: TaskComplexityInput = {
+      title: task.title,
+      description: task.description,
+    };
+    return estimateTaskComplexity(complexityInput);
+  });
+
+  const complexities = await Promise.all(complexityPromises);
+
+  const tasksWithComplexity = breakdownResult.tasks.map((task, index) => ({
+    ...task,
+    ...complexities[index],
+  }));
+  
+  return { tasks: tasksWithComplexity };
 }
+
 
 const taskBreakdownPrompt = ai.definePrompt({
   name: 'taskBreakdownPrompt',
   input: {schema: TaskBreakdownInputSchema},
-  output: {schema: TaskBreakdownOutputSchema},
-  prompt: `You are a project manager. Break down the following project requirement into a list of individual tasks, each with a title, owner, and deadline (in ISO date format).
+  output: {schema: z.object({
+      tasks: z.array(TaskSchema).describe("A list of tasks generated from the project requirement.")
+  })},
+  prompt: `You are a project manager. Break down the following project requirement into a list of individual tasks, each with a title, a short description, owner, and deadline (in ISO date format).
 
 Project Requirement: {{{projectRequirement}}}
 
@@ -55,7 +83,9 @@ const taskBreakdownFlow = ai.defineFlow(
   {
     name: 'taskBreakdownFlow',
     inputSchema: TaskBreakdownInputSchema,
-    outputSchema: TaskBreakdownOutputSchema,
+    outputSchema: z.object({
+      tasks: z.array(TaskSchema).describe("A list of tasks generated from the project requirement.")
+    }),
   },
   async input => {
     const {output} = await taskBreakdownPrompt(input);

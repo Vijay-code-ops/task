@@ -4,3 +4,4 @@ config();
 import '@/ai/flows/dependency-mapping.ts';
 import '@/ai/flows/task-breakdown.ts';
 import '@/ai/flows/natural-language-updates.ts';
+import '@/ai/flows/task-complexity.ts';

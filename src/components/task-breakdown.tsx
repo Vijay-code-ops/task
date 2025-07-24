@@ -12,7 +12,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import type { Task } from "@/lib/types";
-import { Wand2, Loader2 } from "lucide-react";
+import { Wand2, Loader2, Clock, Zap } from "lucide-react";
+import { Badge } from "./ui/badge";
 
 const formSchema = z.object({
   projectRequirement: z.string().min(10, "Please provide a more detailed project requirement."),
@@ -48,7 +49,7 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
       setTasks(tasksWithStatus);
       toast({
         title: "Tasks Generated",
-        description: `${tasksWithStatus.length} tasks have been successfully created.`,
+        description: `${tasksWithStatus.length} tasks have been successfully created with complexity estimates.`,
       });
     } catch (error) {
       console.error("Error breaking down task:", error);
@@ -65,8 +66,8 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>AI Task Breakdown</CardTitle>
-        <CardDescription>Enter a project requirement and let AI break it down into manageable tasks.</CardDescription>
+        <CardTitle>AI Task Breakdown &amp; Estimation</CardTitle>
+        <CardDescription>Enter a project requirement and let AI break it down and estimate each task.</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -94,7 +95,7 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
               ) : (
                 <Wand2 className="mr-2 h-4 w-4" />
               )}
-              Generate Tasks
+              Generate & Estimate Tasks
             </Button>
           </form>
         </Form>
@@ -108,6 +109,8 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
                     <TableHead>Title</TableHead>
                     <TableHead>Owner</TableHead>
                     <TableHead>Deadline</TableHead>
+                    <TableHead className="text-center"><Zap className="inline h-4 w-4" /></TableHead>
+                    <TableHead className="text-center"><Clock className="inline h-4 w-4" /></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -116,6 +119,15 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
                       <TableCell>{task.title}</TableCell>
                       <TableCell>{task.owner}</TableCell>
                       <TableCell>{new Date(task.deadline).toLocaleDateString()}</TableCell>
+                      <TableCell className="text-center">
+                        <Badge variant={
+                          task.complexity === 'High' ? 'destructive' : 
+                          task.complexity === 'Medium' ? 'secondary' : 'default'
+                        }>
+                          {task.complexity}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-center">{task.estimatedHours}h</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

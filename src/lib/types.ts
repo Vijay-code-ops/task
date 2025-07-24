@@ -4,6 +4,8 @@ export type Task = {
   owner: string;
   deadline: string; // ISO Date string
   status: 'To Do' | 'In Progress' | 'Done';
+  complexity?: 'Low' | 'Medium' | 'High';
+  estimatedHours?: number;
 };
 
 export type Dependencies = {
