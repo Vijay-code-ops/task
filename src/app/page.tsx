@@ -8,7 +8,7 @@ import { auth } from '@/lib/firebase/client';
 import { useAuthState } from 'react-firebase-hooks/auth';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { LogOut, User as UserIcon, Loader2, LayoutDashboard, Shield, Users, Activity, BarChartHorizontal, Settings } from 'lucide-react';
+import { LogOut, User as UserIcon, Loader2, LayoutDashboard, Shield, Users, Activity, BarChartHorizontal, Settings, FolderArchive } from 'lucide-react';
 import { signOut } from 'firebase/auth';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -63,6 +63,19 @@ export default function Home() {
   const [user] = useAuthState(auth);
   const pathname = usePathname();
 
+  const isProjectsPage = pathname === '/projects';
+  const isAdminPage = pathname === '/admin';
+  
+  let mainContent;
+  if (isProjectsPage) {
+    // This will be handled by Next.js router, but we prevent Dashboard from rendering
+    mainContent = null;
+  } else if (isAdminPage) {
+     mainContent = null;
+  } else {
+    mainContent = <Dashboard />;
+  }
+
   return (
     <SidebarProvider>
         <Sidebar>
@@ -82,6 +95,11 @@ export default function Home() {
               <SidebarMenuItem>
                 <Link href="/" legacyBehavior passHref>
                   <SidebarMenuButton isActive={pathname === '/'}><LayoutDashboard />Dashboard</SidebarMenuButton>
+                </Link>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <Link href="/projects" legacyBehavior passHref>
+                  <SidebarMenuButton isActive={pathname === '/projects'}><FolderArchive />Projects</SidebarMenuButton>
                 </Link>
               </SidebarMenuItem>
               <SidebarMenuItem>
@@ -133,7 +151,7 @@ export default function Home() {
              <h2 className="text-lg font-semibold">Dashboard</h2>
              <UserNav />
            </div>
-          <Dashboard />
+          {mainContent}
         </SidebarInset>
     </SidebarProvider>
   );
