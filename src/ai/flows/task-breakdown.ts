@@ -12,6 +12,7 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import { estimateTaskComplexity, type TaskComplexityInput } from './task-complexity';
+import { generateCode, type GenerateCodeInput } from './generate-code';
 
 const TeamMemberSchema = z.object({
     name: z.string(),
@@ -46,6 +47,7 @@ const TaskBreakdownOutputSchema = z.object({
     .array(TaskSchema.merge(z.object({
         estimatedHours: z.number(),
         complexity: z.enum(['Low', 'Medium', 'High']),
+        generatedCode: z.string().optional(),
     })))
     .describe('A list of tasks generated from the project requirement.'),
 });
@@ -56,18 +58,31 @@ export async function taskBreakdown(
   input: TaskBreakdownInput
 ): Promise<TaskBreakdownOutput> {
   const breakdownResult = await taskBreakdownFlow(input);
+  const teamRoles = new Map(input.teamMembers.map(m => [m.name, m.role]));
 
-  const tasksWithComplexity = [];
-  for (const task of breakdownResult.tasks) {
+  const tasksWithDetails = await Promise.all(breakdownResult.tasks.map(async (task) => {
     const complexityInput: TaskComplexityInput = {
       title: task.title,
       description: task.description,
     };
     const complexity = await estimateTaskComplexity(complexityInput);
-    tasksWithComplexity.push({ ...task, ...complexity });
-  }
 
-  return { tasks: tasksWithComplexity };
+    const ownerRole = teamRoles.get(task.owner);
+    let generatedCode = undefined;
+    if (ownerRole) {
+        const codeInput: GenerateCodeInput = {
+            taskTitle: task.title,
+            taskDescription: task.description,
+            assigneeRole: ownerRole,
+        };
+        const codeResult = await generateCode(codeInput);
+        generatedCode = codeResult.code;
+    }
+
+    return { ...task, ...complexity, generatedCode };
+  }));
+
+  return { tasks: tasksWithDetails };
 }
 
 

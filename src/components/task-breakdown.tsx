@@ -12,7 +12,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import type { Task } from "@/lib/types";
-import { Wand2, Loader2, Clock, Zap, Lightbulb, User, CalendarDays, Users, Trash2, PlusCircle, BrainCircuit } from "lucide-react";
+import { Wand2, Loader2, Clock, Zap, Lightbulb, User, CalendarDays, Users, Trash2, PlusCircle, BrainCircuit, Code } from "lucide-react";
 import { Badge } from "./ui/badge";
 import { Input } from "./ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
@@ -22,6 +22,7 @@ import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
+import { ScrollArea } from "./ui/scroll-area";
 
 const teamMemberSchema = z.object({
   name: z.string().min(1, "Name cannot be empty."),
@@ -111,7 +112,7 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
       setTasks(tasksWithStatus);
       toast({
         title: "Tasks Generated",
-        description: `${tasksWithStatus.length} tasks have been successfully created with complexity estimates.`,
+        description: `${tasksWithStatus.length} tasks have been successfully created with code and complexity estimates.`,
       });
     } catch (error) {
       console.error("Error breaking down task:", error);
@@ -128,8 +129,8 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>AI Task Breakdown &amp; Estimation</CardTitle>
-        <CardDescription>Enter a requirement, get role suggestions, assign them, and generate tasks.</CardDescription>
+        <CardTitle>AI Task &amp; Code Generation</CardTitle>
+        <CardDescription>Enter a requirement, get role suggestions, assign them, and generate tasks with code.</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -313,7 +314,7 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
               ) : (
                 <Wand2 className="mr-2 h-4 w-4" />
               )}
-              Generate & Estimate Tasks
+              Generate Tasks & Code
             </Button>
           </form>
         </Form>
@@ -350,6 +351,19 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
                       </h4>
                       <p className="text-sm">{task.recommendations}</p>
                     </div>
+                    {task.generatedCode && (
+                        <div className="bg-muted/50 p-3 rounded-md border">
+                            <h4 className="font-semibold flex items-center mb-2 text-sm">
+                                <Code className="h-4 w-4 mr-2" />
+                                Generated Code
+                            </h4>
+                            <ScrollArea className="h-48">
+                                <pre className="text-xs whitespace-pre-wrap font-mono p-2 bg-background rounded-sm">
+                                    <code>{task.generatedCode}</code>
+                                </pre>
+                            </ScrollArea>
+                        </div>
+                    )}
                   </AccordionContent>
                 </AccordionItem>
               ))}

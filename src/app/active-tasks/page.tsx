@@ -5,35 +5,35 @@ import { ArrowLeft, Activity, User, Calendar } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 // In a real application, this data would be fetched from a database and filtered.
-const allTasks = [
-    {
-        id: "TASK-8782",
-        title: "You can't compress the program without quantifying the open-source SSD pixel!",
-        status: "In Progress",
-        owner: "Alice",
-        deadline: "2024-08-15"
-    },
-    {
-        id: "TASK-7839",
-        title: "We need to bypass the neural TCP card!",
-        status: "To Do",
-        owner: "Bob",
-        deadline: "2024-08-20"
-    },
-    {
-        id: "TASK-5562",
-        title: "The SAS interface is down, bypass the open-source pixel so we can back up the PNG bandwidth!",
-        status: "In Progress",
-        owner: "Charlie",
-        deadline: "2024-08-18"
-    },
-    {
-        id: "TASK-1280",
-        title: "Use the neural HDD circuit, then you can parse the cross-platform hard drive!",
-        status: "Done",
-        owner: "David",
-        deadline: "2024-07-30"
-    }
+const allTasks: any[] = [
+    // {
+    //     id: "TASK-8782",
+    //     title: "You can't compress the program without quantifying the open-source SSD pixel!",
+    //     status: "In Progress",
+    //     owner: "Alice",
+    //     deadline: "2024-08-15"
+    // },
+    // {
+    //     id: "TASK-7839",
+    //     title: "We need to bypass the neural TCP card!",
+    //     status: "To Do",
+    //     owner: "Bob",
+    //     deadline: "2024-08-20"
+    // },
+    // {
+    //     id: "TASK-5562",
+    //     title: "The SAS interface is down, bypass the open-source pixel so we can back up the PNG bandwidth!",
+    //     status: "In Progress",
+    //     owner: "Charlie",
+    //     deadline: "2024-08-18"
+    // },
+    // {
+    //     id: "TASK-1280",
+    //     title: "Use the neural HDD circuit, then you can parse the cross-platform hard drive!",
+    //     status: "Done",
+    //     owner: "David",
+    //     deadline: "2024-07-30"
+    // }
 ];
 
 const activeTasks = allTasks.filter(task => task.status === 'In Progress');
