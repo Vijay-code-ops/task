@@ -59,7 +59,7 @@ export default function TeamDiscussion({ user }: TeamDiscussionProps) {
     const userMessage: Message = {
       text: values.message,
       sender: "user",
-      timestamp: new Date().toLocaleTimeString(),
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       user: {
           displayName: user.displayName,
           photoURL: user.photoURL
@@ -73,7 +73,7 @@ export default function TeamDiscussion({ user }: TeamDiscussionProps) {
       const aiMessage: Message = {
         text: result.response,
         sender: "ai",
-        timestamp: new Date().toLocaleTimeString(),
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
       setMessages((prev) => [...prev, aiMessage]);
     } catch (error) {
@@ -105,31 +105,26 @@ export default function TeamDiscussion({ user }: TeamDiscussionProps) {
                 <div
                 key={index}
                 className={`flex items-start gap-3 ${
-                    msg.sender === "user" ? "justify-end" : ""
+                    msg.sender === "user" ? "justify-end flex-row-reverse" : "justify-start"
                 }`}
                 >
-                {msg.sender === "ai" && (
-                    <Avatar className="h-8 w-8">
+                <Avatar className="h-8 w-8">
+                   {msg.sender === "user" ? (
+                       <>
+                        <AvatarImage src={msg.user?.photoURL ?? ""} alt={msg.user?.displayName ?? ""} />
+                        <AvatarFallback>{msg.user?.displayName?.charAt(0)}</AvatarFallback>
+                       </>
+                   ) : (
                     <AvatarFallback><Bot /></AvatarFallback>
-                    </Avatar>
-                )}
-                <div
-                    className={`rounded-lg px-4 py-2 max-w-[70%] flex flex-col`}
-                >
-                    <div className={`flex items-center gap-2 mb-1 ${msg.sender === "user" ? "justify-end" : ""}`}>
-                         {msg.sender === "user" ? (
-                             <>
-                                <span className="text-xs font-semibold">{msg.user?.displayName}</span>
-                                <span className="text-xs text-muted-foreground">{msg.timestamp}</span>
-                             </>
-                         ) : (
-                             <>
-                                <span className="text-xs text-muted-foreground">{msg.timestamp}</span>
-                                <span className="text-xs font-semibold">OrchestrAI</span>
-                             </>
-                         )}
+                   )}
+                </Avatar>
+                
+                <div className={`flex flex-col gap-1 ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}>
+                     <div className="flex items-center gap-2">
+                         <span className="text-xs font-semibold">{msg.sender === 'user' ? msg.user?.displayName : 'OrchestrAI'}</span>
+                         <span className="text-xs text-muted-foreground">{msg.timestamp}</span>
                     </div>
-                     <div className={`p-3 rounded-lg ${
+                     <div className={`p-3 rounded-lg max-w-xs md:max-w-md ${
                     msg.sender === "user"
                         ? "bg-primary text-primary-foreground"
                         : "bg-muted"
@@ -137,12 +132,7 @@ export default function TeamDiscussion({ user }: TeamDiscussionProps) {
                         <p className="text-sm">{msg.text}</p>
                     </div>
                 </div>
-                {msg.sender === "user" && (
-                     <Avatar className="h-8 w-8">
-                        <AvatarImage src={msg.user?.photoURL ?? ""} alt={msg.user?.displayName ?? ""} />
-                        <AvatarFallback>{msg.user?.displayName?.charAt(0)}</AvatarFallback>
-                    </Avatar>
-                )}
+               
                 </div>
             ))}
              {messages.length === 0 && (
