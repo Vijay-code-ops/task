@@ -55,7 +55,7 @@ const inferDependenciesFlow = ai.defineFlow(
     outputSchema: InferDependenciesOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input, {model: 'googleai/gemini-1.5-pro-latest'});
+    const {output} = await prompt(input);
     return output!;
   }
 );
