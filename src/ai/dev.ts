@@ -1,1 +1,6 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/dependency-mapping.ts';
+import '@/ai/flows/task-breakdown.ts';
+import '@/ai/flows/natural-language-updates.ts';
