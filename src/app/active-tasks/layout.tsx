@@ -60,8 +60,8 @@ export default function ActiveTasksLayout({
           <SidebarContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <Link href="/">
-                  <SidebarMenuButton isActive={pathname === '/'}><LayoutDashboard />Dashboard</SidebarMenuButton>
+                <Link href="/dashboard">
+                  <SidebarMenuButton isActive={pathname === '/dashboard'}><LayoutDashboard />Dashboard</SidebarMenuButton>
                 </Link>
               </SidebarMenuItem>
               <SidebarMenuItem>
@@ -70,8 +70,8 @@ export default function ActiveTasksLayout({
                 </Link>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <Link href="/">
-                  <SidebarMenuButton isActive={pathname === '/team'}><Users />Team Formation</SidebarMenuButton>
+                <Link href="/team">
+                  <SidebarMenuButton isActive={pathname === '/team'}><Users />Team</SidebarMenuButton>
                 </Link>
               </SidebarMenuItem>
               <SidebarMenuItem>
@@ -85,7 +85,7 @@ export default function ActiveTasksLayout({
               <SidebarGroup>
                 <SidebarGroupLabel>Reports</SidebarGroupLabel>
                  <SidebarMenuItem>
-                  <Link href="/">
+                  <Link href="/gantt">
                     <SidebarMenuButton isActive={pathname === '/gantt'}><BarChartHorizontal />Gantt Chart</SidebarMenuButton>
                   </Link>
                 </SidebarMenuItem>
