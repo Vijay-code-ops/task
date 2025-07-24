@@ -4,63 +4,24 @@ import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarInset, 
 import { Logo } from '@/components/icons/logo';
 import Dashboard from '@/components/dashboard';
 import { Button } from '@/components/ui/button';
-import { auth } from '@/lib/firebase/client';
-import { useAuthState } from 'react-firebase-hooks/auth';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { LogOut, User as UserIcon, Loader2, LayoutDashboard, Shield, Users, Activity, BarChartHorizontal, Settings, FolderArchive } from 'lucide-react';
-import { signOut } from 'firebase/auth';
+import { User as UserIcon, LayoutDashboard, Shield, Users, Activity, BarChartHorizontal, Settings, FolderArchive } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 
 function UserNav() {
-  const [user, loading] = useAuthState(auth);
-
-  if (loading) {
-    return <Loader2 className="h-6 w-6 animate-spin" />;
-  }
-  
-  if (!user) {
-    return null;
-  }
-
-  const handleSignOut = async () => {
-    await signOut(auth);
-  };
-
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-          <Avatar className="h-8 w-8">
-            <AvatarImage src={user.photoURL ?? ""} alt={user.displayName ?? "User"} />
-            <AvatarFallback><UserIcon /></AvatarFallback>
-          </Avatar>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-56" align="end" forceMount>
-        <DropdownMenuLabel className="font-normal">
-          <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{user.displayName}</p>
-            <p className="text-xs leading-none text-muted-foreground">
-              {user.email}
-            </p>
-          </div>
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={handleSignOut}>
-          <LogOut className="mr-2 h-4 w-4" />
-          <span>Log out</span>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+      <Avatar className="h-8 w-8">
+        <AvatarFallback><UserIcon /></AvatarFallback>
+      </Avatar>
+    </Button>
   );
 }
 
 
 export default function Home() {
-  const [user] = useAuthState(auth);
   const pathname = usePathname();
 
   const isProjectsPage = pathname === '/projects';
@@ -68,7 +29,6 @@ export default function Home() {
   
   let mainContent;
   if (isProjectsPage) {
-    // This will be handled by Next.js router, but we prevent Dashboard from rendering
     mainContent = null;
   } else if (isAdminPage) {
      mainContent = null;

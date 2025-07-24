@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import type { Task, Dependencies } from "@/lib/types";
 import { motion, AnimatePresence } from "framer-motion";
 import TaskBreakdown from "@/components/task-breakdown";
@@ -8,12 +8,8 @@ import DependencyMapper from "@/components/dependency-mapper";
 import GanttChart from "@/components/gantt-chart";
 import NaturalLanguageUpdater from "@/components/natural-language-updater";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
-import { Loader2 } from "lucide-react";
 import ProjectOverview from "./project-overview";
 import TeamDiscussion from "./team-discussion";
-import { auth } from "@/lib/firebase/client";
-import { GoogleAuthProvider, signInWithPopup, onAuthStateChanged, type User } from "firebase/auth";
-import { Button } from "./ui/button";
 
 const initialTasks: Task[] = [];
 
@@ -48,62 +44,10 @@ const AnimatedCard = ({ children, className }: { children: React.ReactNode, clas
 export default function Dashboard() {
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
   const [dependencies, setDependencies] = useState<Dependencies>(null);
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, []);
 
   const handleTaskUpdate = (updatedTask: Task) => {
     setTasks(prevTasks => prevTasks.map(task => task.id === updatedTask.id ? updatedTask : task));
   };
-
-  const signInWithGoogle = async () => {
-    const provider = new GoogleAuthProvider();
-    try {
-      await signInWithPopup(auth, provider);
-    } catch (error: any) {
-      if (error.code !== 'auth/cancelled-popup-request') {
-        console.error("Error signing in with Google", error);
-      }
-    }
-  };
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  if (!user) {
-    return (
-      <AnimatePresence>
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.9 }}
-          className="flex items-center justify-center h-screen"
-        >
-          <Card className="w-full max-w-md">
-            <CardHeader className="text-center">
-              <CardTitle>Welcome to OrchestrAI</CardTitle>
-              <CardDescription>Sign in to continue to your dashboard</CardDescription>
-            </CardHeader>
-            <CardContent className="flex justify-center">
-              <Button onClick={signInWithGoogle}>Sign in with Google</Button>
-            </CardContent>
-          </Card>
-        </motion.div>
-      </AnimatePresence>
-    );
-  }
 
   return (
     <motion.div 
@@ -167,7 +111,7 @@ export default function Dashboard() {
       </div>
       
       <AnimatedCard>
-        <TeamDiscussion user={user}/>
+        <TeamDiscussion />
       </AnimatedCard>
 
     </motion.div>

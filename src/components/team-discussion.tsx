@@ -14,7 +14,6 @@ import { useToast } from "@/hooks/use-toast";
 import { Send, Loader2, Bot, UserPlus } from "lucide-react";
 import { ScrollArea } from "./ui/scroll-area";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
-import type { User } from "firebase/auth";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from "./ui/dialog";
 
 const messageFormSchema = z.object({
@@ -35,11 +34,7 @@ type Message = {
   }
 };
 
-type TeamDiscussionProps = {
-    user: User | null;
-}
-
-export default function TeamDiscussion({ user }: TeamDiscussionProps) {
+export default function TeamDiscussion() {
   const [isLoading, setIsLoading] = useState(false);
   const [isSendingInvite, setIsSendingInvite] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -60,22 +55,14 @@ export default function TeamDiscussion({ user }: TeamDiscussionProps) {
   });
 
   async function onMessageSubmit(values: z.infer<typeof messageFormSchema>) {
-    if (!user) {
-        toast({
-            variant: "destructive",
-            title: "Not Logged In",
-            description: "You must be logged in to send a message."
-        });
-        return;
-    }
     setIsLoading(true);
     const userMessage: Message = {
       text: values.message,
       sender: "user",
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       user: {
-          displayName: user.displayName,
-          photoURL: user.photoURL
+          displayName: "User",
+          photoURL: ""
       }
     };
     setMessages((prev) => [...prev, userMessage]);
