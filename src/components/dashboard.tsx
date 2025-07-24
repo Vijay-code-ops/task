@@ -122,7 +122,7 @@ export default function Dashboard() {
           </div>
         </TabsContent>
          <TabsContent value="discussion" className="flex-grow">
-          <TeamDiscussion />
+          <TeamDiscussion user={user}/>
         </TabsContent>
       </Tabs>
     </div>

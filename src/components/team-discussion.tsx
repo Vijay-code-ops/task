@@ -10,9 +10,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Send, Loader2, User } from "lucide-react";
+import { Send, Loader2, Bot } from "lucide-react";
 import { ScrollArea } from "./ui/scroll-area";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import type { User } from "firebase/auth";
+
 
 const formSchema = z.object({
   message: z.string().min(1, "Message cannot be empty."),
@@ -22,9 +24,17 @@ type Message = {
   text: string;
   sender: "user" | "ai";
   timestamp: string;
+  user?: {
+    displayName: string | null;
+    photoURL: string | null;
+  }
 };
 
-export default function TeamDiscussion() {
+type TeamDiscussionProps = {
+    user: User | null;
+}
+
+export default function TeamDiscussion({ user }: TeamDiscussionProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const { toast } = useToast();
@@ -37,11 +47,23 @@ export default function TeamDiscussion() {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!user) {
+        toast({
+            variant: "destructive",
+            title: "Not Logged In",
+            description: "You must be logged in to send a message."
+        });
+        return;
+    }
     setIsLoading(true);
     const userMessage: Message = {
       text: values.message,
       sender: "user",
       timestamp: new Date().toLocaleTimeString(),
+      user: {
+          displayName: user.displayName,
+          photoURL: user.photoURL
+      }
     };
     setMessages((prev) => [...prev, userMessage]);
     form.reset();
@@ -88,22 +110,37 @@ export default function TeamDiscussion() {
                 >
                 {msg.sender === "ai" && (
                     <Avatar className="h-8 w-8">
-                    <AvatarFallback>AI</AvatarFallback>
+                    <AvatarFallback><Bot /></AvatarFallback>
                     </Avatar>
                 )}
                 <div
-                    className={`rounded-lg px-4 py-2 max-w-[70%] ${
+                    className={`rounded-lg px-4 py-2 max-w-[70%] flex flex-col`}
+                >
+                    <div className={`flex items-center gap-2 mb-1 ${msg.sender === "user" ? "justify-end" : ""}`}>
+                         {msg.sender === "user" ? (
+                             <>
+                                <span className="text-xs font-semibold">{msg.user?.displayName}</span>
+                                <span className="text-xs text-muted-foreground">{msg.timestamp}</span>
+                             </>
+                         ) : (
+                             <>
+                                <span className="text-xs text-muted-foreground">{msg.timestamp}</span>
+                                <span className="text-xs font-semibold">OrchestrAI</span>
+                             </>
+                         )}
+                    </div>
+                     <div className={`p-3 rounded-lg ${
                     msg.sender === "user"
                         ? "bg-primary text-primary-foreground"
                         : "bg-muted"
-                    }`}
-                >
-                    <p className="text-sm">{msg.text}</p>
-                    <p className="text-xs mt-1 text-muted-foreground/70">{msg.timestamp}</p>
+                    }`}>
+                        <p className="text-sm">{msg.text}</p>
+                    </div>
                 </div>
                 {msg.sender === "user" && (
                      <Avatar className="h-8 w-8">
-                        <AvatarFallback><User /></AvatarFallback>
+                        <AvatarImage src={msg.user?.photoURL ?? ""} alt={msg.user?.displayName ?? ""} />
+                        <AvatarFallback>{msg.user?.displayName?.charAt(0)}</AvatarFallback>
                     </Avatar>
                 )}
                 </div>
