@@ -6,6 +6,9 @@ export type Task = {
   status: 'To Do' | 'In Progress' | 'Done';
   complexity?: 'Low' | 'Medium' | 'High';
   estimatedHours?: number;
+  startDate: string; // ISO Date string
+  updatedDate: string; // ISO Date string
+  recommendations: string;
 };
 
 export type Dependencies = {

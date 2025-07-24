@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import type { Task } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell } from 'recharts';
-import { differenceInDays, subDays } from 'date-fns';
+import { differenceInDays } from 'date-fns';
 
 const ownerColors: { [key: string]: string } = {};
 const colors = ["#8884d8", "#82ca9d", "#ffc658", "#ff8042", "#0088FE", "#00C49F", "#FFBB28"];
@@ -27,16 +27,15 @@ export default function GanttChart({ tasks }: GanttChartProps) {
     }
 
     const projectStartDate = tasks.reduce((earliest, task) => {
-      const taskDeadline = new Date(task.deadline);
-      const taskStartDate = subDays(taskDeadline, 7);
+      const taskStartDate = new Date(task.startDate);
       return taskStartDate < earliest ? taskStartDate : earliest;
     }, new Date());
 
-    const sortedTasks = [...tasks].sort((a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime());
+    const sortedTasks = [...tasks].sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
 
     const chartData = sortedTasks.map(task => {
       const endDate = new Date(task.deadline);
-      const startDate = subDays(endDate, 7); // Assume 7-day duration for viz
+      const startDate = new Date(task.startDate);
       const startDay = differenceInDays(startDate, projectStartDate);
       const duration = differenceInDays(endDate, startDate);
 

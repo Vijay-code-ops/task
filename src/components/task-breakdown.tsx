@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import type { Task } from "@/lib/types";
-import { Wand2, Loader2, Clock, Zap } from "lucide-react";
+import { Wand2, Loader2, Clock, Zap, Lightbulb } from "lucide-react";
 import { Badge } from "./ui/badge";
 import { Input } from "./ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
@@ -20,6 +20,7 @@ import { CalendarIcon } from "lucide-react";
 import { Calendar } from "./ui/calendar";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
 
 const formSchema = z.object({
   projectRequirement: z.string().min(10, "Please provide a more detailed project requirement."),
@@ -58,6 +59,7 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
         ...task,
         id: `task-${Date.now()}-${index}`,
         status: "To Do",
+        updatedDate: new Date().toISOString(),
       }));
       setGeneratedTasks(tasksWithStatus);
       setTasks(tasksWithStatus);
@@ -181,9 +183,11 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
                   <TableRow>
                     <TableHead>Title</TableHead>
                     <TableHead>Owner</TableHead>
+                    <TableHead>Start Date</TableHead>
                     <TableHead>Deadline</TableHead>
                     <TableHead className="text-center"><Zap className="inline h-4 w-4" /></TableHead>
                     <TableHead className="text-center"><Clock className="inline h-4 w-4" /></TableHead>
+                    <TableHead className="text-center">Reco</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -191,6 +195,7 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
                     <TableRow key={task.id}>
                       <TableCell>{task.title}</TableCell>
                       <TableCell>{task.owner}</TableCell>
+                      <TableCell>{new Date(task.startDate).toLocaleDateString()}</TableCell>
                       <TableCell>{new Date(task.deadline).toLocaleDateString()}</TableCell>
                       <TableCell className="text-center">
                         <Badge variant={
@@ -201,6 +206,18 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-center">{task.estimatedHours}h</TableCell>
+                      <TableCell className="text-center">
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger>
+                                    <Lightbulb className="h-4 w-4 text-yellow-400" />
+                                </TooltipTrigger>
+                                <TooltipContent className="max-w-xs">
+                                    <p>{task.recommendations}</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

@@ -29,8 +29,10 @@ const TaskSchema = z.object({
     .describe(
       'The person responsible for completing the task. Must be one of the provided team members.'
     ),
-  deadline: z.string().describe('The deadline for the task (ISO date), must be before the project deadline.'),
+  startDate: z.string().describe('The start date for the task (ISO date), must be before the project deadline.'),
+  deadline: z.string().describe('The deadline for the task (ISO date), must be after the start date and before the project deadline.'),
   description: z.string().describe('A short description of the task.'),
+  recommendations: z.string().describe('Actionable recommendations on how to approach and complete the task.'),
 });
 
 const TaskBreakdownOutputSchema = z.object({
@@ -76,7 +78,8 @@ const taskBreakdownPrompt = ai.definePrompt({
   })},
   prompt: `You are a project manager. Break down the following project requirement into a list of individual tasks.
 Assign each task to one of the available team members.
-Set a realistic deadline for each task, ensuring all tasks are completed before the final project deadline.
+Set a realistic start and end deadline for each task, ensuring all tasks are completed before the final project deadline.
+For each task, provide a helpful recommendation on how to best approach it.
 
 Project Requirement: {{{projectRequirement}}}
 Available Team Members: {{{teamMembers}}}
