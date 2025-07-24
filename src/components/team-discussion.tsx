@@ -105,23 +105,33 @@ export default function TeamDiscussion({ user }: TeamDiscussionProps) {
   async function onInviteSubmit(values: z.infer<typeof invitationFormSchema>) {
     setIsSendingInvite(true);
     try {
-      const result = await sendInvitation({ email: values.email, projectName: "OrchestrAI" });
-      if (result.success) {
+      const result = await sendInvitation({ email: values.email, projectName: "OrchestrAI Project" });
+
+      if (result.success && result.joinLink) {
+        const subject = `Invitation to join ${"OrchestrAI Project"}`;
+        const body = `Hello!\n\nYou have been invited to collaborate on the "${"OrchestrAI Project"}".\n\nClick the link below to join:\n${result.joinLink}\n\nThanks,\nThe OrchestrAI Team`;
+        
+        // Create a mailto link
+        const mailtoLink = `mailto:${values.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        
+        // Open the user's default email client
+        window.location.href = mailtoLink;
+        
         toast({
-          title: "Invitation Sent!",
-          description: result.message,
+          title: "Email Client Opened",
+          description: `Your email client has been opened with a pre-filled invitation for ${values.email}.`,
         });
         invitationForm.reset();
-        // Keep dialog open by not calling a setter here, or use controlled dialog if needed
+        
       } else {
-        throw new Error(result.message);
+        throw new Error(result.message || "Could not generate an invitation link.");
       }
     } catch (error: any) {
-       console.error("Error sending invitation:", error);
+       console.error("Error preparing invitation:", error);
        toast({
         variant: "destructive",
         title: "Invitation Failed",
-        description: error.message || "There was a problem sending the invitation.",
+        description: error.message || "There was a problem preparing the invitation.",
       });
     } finally {
       setIsSendingInvite(false);
