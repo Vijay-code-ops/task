@@ -3,14 +3,8 @@
 import type { Task } from "@/lib/types";
 import { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { ListTodo, Loader, CheckCircle, User, Users } from 'lucide-react';
-
-const STATUS_COLORS = {
-  'To Do': 'hsl(var(--chart-1))',
-  'In Progress': 'hsl(var(--chart-3))',
-  'Done': 'hsl(var(--chart-2))',
-};
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { ListTodo, Loader, CheckCircle, Users } from 'lucide-react';
 
 const OWNER_COLORS = [
     "hsl(var(--chart-1))",
@@ -97,7 +91,7 @@ export default function ProjectOverview({ tasks }: ProjectOverviewProps) {
             <CardContent className="h-[244px] -ml-6">
                 <ResponsiveContainer width="100%" height="100%">
                      <BarChart data={stats.ownerData} layout="vertical" margin={{ top: 5, right: 30, left: 100, bottom: 5 }}>
-                        <XAxis type="number" stroke="hsl(var(--muted-foreground))" fontSize={12} tickFormatter={(value) => Math.floor(value) === value ? `${value}`: ''} />
+                        <XAxis type="number" stroke="hsl(var(--muted-foreground))" fontSize={12} tickFormatter={(value) => Math.floor(value) === value ? `${value}`: ''} allowDecimals={false} />
                         <YAxis type="category" dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} width={80} />
                         <Tooltip
                             cursor={{ fill: 'hsl(var(--accent) / 0.2)' }}
