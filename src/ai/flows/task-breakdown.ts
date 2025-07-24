@@ -18,6 +18,7 @@ const TaskBreakdownInputSchema = z.object({
     .string()
     .describe('The overall project requirement to break down into tasks.'),
   teamMembers: z.string().describe('A comma-separated list of team members available for assignment.'),
+  projectStartDate: z.string().describe('The start date for the entire project (ISO date string).'),
   projectDeadline: z.string().describe('The final deadline for the entire project (ISO date string).'),
 });
 export type TaskBreakdownInput = z.infer<typeof TaskBreakdownInputSchema>;
@@ -29,7 +30,7 @@ const TaskSchema = z.object({
     .describe(
       'The person responsible for completing the task. Must be one of the provided team members.'
     ),
-  startDate: z.string().describe('The start date for the task (ISO date), must be before the project deadline.'),
+  startDate: z.string().describe('The start date for the task (ISO date), must be after the project start date and before the project deadline.'),
   deadline: z.string().describe('The deadline for the task (ISO date), must be after the start date and before the project deadline.'),
   description: z.string().describe('A short description of the task.'),
   recommendations: z.string().describe('Actionable recommendations on how to approach and complete the task.'),
@@ -78,11 +79,12 @@ const taskBreakdownPrompt = ai.definePrompt({
   })},
   prompt: `You are a project manager. Break down the following project requirement into a list of individual tasks.
 Assign each task to one of the available team members.
-Set a realistic start and end deadline for each task, ensuring all tasks are completed before the final project deadline.
+Set a realistic start and end deadline for each task, ensuring all tasks start after the project start date and are completed before the final project deadline.
 For each task, provide a helpful recommendation on how to best approach it.
 
 Project Requirement: {{{projectRequirement}}}
 Available Team Members: {{{teamMembers}}}
+Project Start Date: {{{projectStartDate}}}
 Project Deadline: {{{projectDeadline}}}
 
 Tasks (JSON format):`,

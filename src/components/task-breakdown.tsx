@@ -25,6 +25,9 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/t
 const formSchema = z.object({
   projectRequirement: z.string().min(10, "Please provide a more detailed project requirement."),
   teamMembers: z.string().min(1, "Please enter at least one team member."),
+  projectStartDate: z.date({
+    required_error: "A project start date is required.",
+  }),
   projectDeadline: z.date({
     required_error: "A project deadline is required.",
   }),
@@ -53,6 +56,7 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
     try {
       const result = await taskBreakdown({
           ...values,
+          projectStartDate: values.projectStartDate.toISOString(),
           projectDeadline: values.projectDeadline.toISOString(),
       });
       const tasksWithStatus: Task[] = result.tasks.map((task, index) => ({
@@ -105,8 +109,7 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
                 </FormItem>
               )}
             />
-            <div className="grid md:grid-cols-2 gap-4">
-               <FormField
+            <FormField
                 control={form.control}
                 name="teamMembers"
                 render={({ field }) => (
@@ -118,6 +121,45 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
                      <FormDescription>
                       Comma-separated names.
                     </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            <div className="grid md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="projectStartDate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Project Start Date</FormLabel>
+                     <Popover>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant={"outline"}
+                              className={cn(
+                                "w-full pl-3 text-left font-normal",
+                                !field.value && "text-muted-foreground"
+                              )}
+                            >
+                              {field.value ? (
+                                format(field.value, "PPP")
+                              ) : (
+                                <span>Pick a date</span>
+                              )}
+                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={field.value}
+                            onSelect={field.onChange}
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -153,7 +195,7 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
                             selected={field.value}
                             onSelect={field.onChange}
                             disabled={(date) =>
-                              date < new Date() || date < new Date("1900-01-01")
+                              date < (form.getValues("projectStartDate") || new Date())
                             }
                             initialFocus
                           />
