@@ -70,6 +70,7 @@ const SidebarProvider = React.forwardRef<
   ) => {
     const [isMobile, setIsMobile] = React.useState(false)
     const [openMobile, setOpenMobile] = React.useState(false)
+    const [isMounted, setIsMounted] = React.useState(false)
 
     // This is the internal state of the sidebar.
     // We use openProp and setOpenProp for control from outside the component.
@@ -120,7 +121,12 @@ const SidebarProvider = React.forwardRef<
         setIsMobile(e.matches)
       }
       mql.addEventListener("change", onChange)
-      return () => mql.removeEventListener("change", onChange)
+      
+      setIsMounted(true)
+
+      return () => {
+        mql.removeEventListener("change", onChange)
+      }
     }, [])
 
 
@@ -133,12 +139,12 @@ const SidebarProvider = React.forwardRef<
         state,
         open,
         setOpen,
-        isMobile,
+        isMobile: isMobile && isMounted, // Only consider mobile if mounted
         openMobile,
         setOpenMobile,
         toggleSidebar,
       }),
-      [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
+      [state, open, setOpen, isMobile, isMounted, openMobile, setOpenMobile, toggleSidebar]
     )
 
     return (
@@ -188,11 +194,6 @@ const Sidebar = React.forwardRef<
     ref
   ) => {
     const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
-    const [isMounted, setIsMounted] = React.useState(false)
-
-    React.useEffect(() => {
-      setIsMounted(true)
-    }, [])
 
     if (collapsible === "none") {
       return (
@@ -208,23 +209,7 @@ const Sidebar = React.forwardRef<
         </div>
       )
     }
-
-    if (!isMounted) {
-       // Render a placeholder on the server and initial client render
-      return (
-         <div
-          ref={ref}
-          className="group peer hidden md:block text-sidebar-foreground"
-        >
-          <div
-            className={cn(
-              "h-svh w-[--sidebar-width] bg-transparent"
-            )}
-          />
-        </div>
-      )
-    }
-
+    
     if (isMobile) {
       return (
         <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
