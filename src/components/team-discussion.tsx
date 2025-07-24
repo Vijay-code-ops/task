@@ -106,32 +106,21 @@ export default function TeamDiscussion({ user }: TeamDiscussionProps) {
     setIsSendingInvite(true);
     try {
       const result = await sendInvitation({ email: values.email, projectName: "OrchestrAI Project" });
-
-      if (result.success && result.joinLink) {
-        const subject = `Invitation to join ${"OrchestrAI Project"}`;
-        const body = `Hello!\n\nYou have been invited to collaborate on the "${"OrchestrAI Project"}".\n\nClick the link below to join:\n${result.joinLink}\n\nThanks,\nThe OrchestrAI Team`;
-        
-        // Create a mailto link
-        const mailtoLink = `mailto:${values.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-        
-        // Open the user's default email client
-        window.location.href = mailtoLink;
-        
+      if (result.success) {
         toast({
-          title: "Email Client Opened",
-          description: `Your email client has been opened with a pre-filled invitation for ${values.email}.`,
+          title: "Invitation Sent!",
+          description: result.message,
         });
         invitationForm.reset();
-        
       } else {
-        throw new Error(result.message || "Could not generate an invitation link.");
+        throw new Error(result.message || "Could not send invitation.");
       }
     } catch (error: any) {
-       console.error("Error preparing invitation:", error);
+       console.error("Error sending invitation:", error);
        toast({
         variant: "destructive",
         title: "Invitation Failed",
-        description: error.message || "There was a problem preparing the invitation.",
+        description: error.message || "There was a problem sending the invitation.",
       });
     } finally {
       setIsSendingInvite(false);
