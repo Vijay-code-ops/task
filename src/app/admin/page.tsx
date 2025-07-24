@@ -1,40 +1,18 @@
-import path from "path"
-import { promises as fs } from "fs"
 import { z } from "zod"
-
 import { columns } from "@/components/admin/data/columns"
 import { taskSchema } from "@/components/admin/data/schema"
+import { tasks as seedTasks } from "@/components/admin/data/seed"
 import { DataTable } from "@/components/admin/task-table"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft } from "lucide-react"
 
-// Simulate a database read for tasks.
+// In a real app, you would fetch this data from a database.
+// For this demo, we're simply importing the seed data.
 async function getTasks() {
-  const data = await fs.readFile(
-    path.join(process.cwd(), "src/components/admin/data/seed.ts")
-  )
-  
-  // Note: This is a simplified simulation. In a real app, you'd fetch from a database.
-  // The seed file exports a `tasks` array. We'll use a regex to extract it.
-  const tasksJson = data.toString().match(/export const tasks = (\[[\s\S]*\]);/)?.[1]
-
-  if (!tasksJson) {
-      console.warn("Could not find tasks in seed.ts. Returning empty array.")
-      return []
-  }
-
-  // A bit of a hack to parse the JS array as JSON.
-  // In a real app, you'd have a proper data source.
-  const tasksArray = JSON.parse(tasksJson
-    .replace(/,\s*\]/g, ']') // Remove trailing commas in arrays
-    .replace(/,\s*}/g, '}')  // Remove trailing commas in objects
-    .replace(/'/g, '"')     // Replace single quotes with double quotes
-    .replace(/(\w+):/g, '"$1":') // Add quotes to keys
-  );
-
-  return z.array(taskSchema).parse(tasksArray)
+  // Zod parsing ensures the data matches the expected schema.
+  return z.array(taskSchema).parse(seedTasks)
 }
 
 export default async function AdminPage() {
