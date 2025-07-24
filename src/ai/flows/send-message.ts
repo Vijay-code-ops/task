@@ -30,7 +30,7 @@ const prompt = ai.definePrompt({
   input: {schema: SendMessageInputSchema},
   output: {schema: SendMessageOutputSchema},
   prompt: `You are a helpful assistant in a team discussion. A user has sent a message.
-For now, just acknowledge and repeat their message back to them.
+Respond to the user's message in a conversational and helpful manner.
 
 User Message: {{{message}}}
 `,
@@ -43,10 +43,7 @@ const sendMessageFlow = ai.defineFlow(
     outputSchema: SendMessageOutputSchema,
   },
   async input => {
-    // For now, we will just echo the message back from the "AI"
-    // In the future, this could be a call to a prompt.
-    // const {output} = await prompt(input);
-    // return output!;
-    return { response: `You said: "${input.message}"` };
+    const {output} = await prompt(input);
+    return output!;
   }
 );

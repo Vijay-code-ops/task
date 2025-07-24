@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Send, Loader2, Bot, UserPlus } from "lucide-react";
+import { Send, Loader2, Bot, UserPlus, User } from "lucide-react";
 import { ScrollArea } from "./ui/scroll-area";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from "./ui/dialog";
@@ -28,10 +28,6 @@ type Message = {
   text: string;
   sender: "user" | "ai";
   timestamp: string;
-  user?: {
-    displayName: string | null;
-    photoURL: string | null;
-  }
 };
 
 export default function TeamDiscussion() {
@@ -60,10 +56,6 @@ export default function TeamDiscussion() {
       text: values.message,
       sender: "user",
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      user: {
-          displayName: "User",
-          photoURL: ""
-      }
     };
     setMessages((prev) => [...prev, userMessage]);
     messageForm.reset();
@@ -171,11 +163,8 @@ export default function TeamDiscussion() {
                 }`}
                 >
                 <Avatar className="h-8 w-8">
-                   {msg.sender === "user" && msg.user ? (
-                       <>
-                        <AvatarImage src={msg.user.photoURL ?? ""} alt={msg.user.displayName ?? ""} />
-                        <AvatarFallback>{msg.user.displayName?.charAt(0)}</AvatarFallback>
-                       </>
+                   {msg.sender === "user" ? (
+                       <AvatarFallback><User /></AvatarFallback>
                    ) : (
                     <AvatarFallback><Bot /></AvatarFallback>
                    )}
@@ -183,7 +172,7 @@ export default function TeamDiscussion() {
                 
                 <div className={`flex flex-col gap-1 ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}>
                      <div className="flex items-center gap-2">
-                         <span className="text-xs font-semibold">{msg.sender === 'user' && msg.user ? msg.user.displayName : 'OrchestrAI'}</span>
+                         <span className="text-xs font-semibold">{msg.sender === 'user' ? 'You' : 'OrchestrAI'}</span>
                          <span className="text-xs text-muted-foreground">{msg.timestamp}</span>
                     </div>
                      <div className={`p-3 rounded-lg max-w-xs md:max-w-md ${
