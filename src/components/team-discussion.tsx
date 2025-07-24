@@ -13,8 +13,9 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Send, Loader2, Bot, UserPlus, User } from "lucide-react";
 import { ScrollArea } from "./ui/scroll-area";
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { Avatar, AvatarFallback } from "./ui/avatar";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from "./ui/dialog";
+import type { Task } from "@/lib/types";
 
 const messageFormSchema = z.object({
   message: z.string().min(1, "Message cannot be empty."),
@@ -22,6 +23,7 @@ const messageFormSchema = z.object({
 
 const invitationFormSchema = z.object({
   email: z.string().email("Please enter a valid email address."),
+  projectName: z.string().min(1, "Project name cannot be empty.")
 });
 
 type Message = {
@@ -30,7 +32,11 @@ type Message = {
   timestamp: string;
 };
 
-export default function TeamDiscussion() {
+type TeamDiscussionProps = {
+    tasks: Task[];
+};
+
+export default function TeamDiscussion({ tasks }: TeamDiscussionProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [isSendingInvite, setIsSendingInvite] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -47,6 +53,7 @@ export default function TeamDiscussion() {
     resolver: zodResolver(invitationFormSchema),
     defaultValues: {
       email: "",
+      projectName: "OrchestrAI Project"
     },
   });
 
@@ -61,7 +68,18 @@ export default function TeamDiscussion() {
     messageForm.reset();
 
     try {
-      const result = await sendMessage(values);
+      // Create a payload that only includes the fields defined in the Zod schema for the flow
+      const taskPayload = tasks.map(task => ({
+          id: task.id,
+          title: task.title,
+          owner: task.owner,
+          startDate: task.startDate,
+          deadline: task.deadline,
+          status: task.status,
+          description: task.recommendations, // or task.description if that exists and is more suitable
+      }));
+
+      const result = await sendMessage({ message: values.message, tasks: taskPayload });
       const aiMessage: Message = {
         text: result.response,
         sender: "ai",
@@ -84,13 +102,15 @@ export default function TeamDiscussion() {
   async function onInviteSubmit(values: z.infer<typeof invitationFormSchema>) {
     setIsSendingInvite(true);
     try {
-      const result = await sendInvitation({ email: values.email, projectName: "OrchestrAI Project" });
+      const result = await sendInvitation(values);
       if (result.success) {
         toast({
           title: "Invitation Sent!",
           description: result.message,
         });
-        invitationForm.reset();
+        invitationForm.reset({ email: '', projectName: 'OrchestrAI Project' });
+        // Close the dialog by finding its close button
+        document.getElementById('close-invite-dialog')?.click();
       } else {
         throw new Error(result.message || "Could not send invitation.");
       }
@@ -124,11 +144,24 @@ export default function TeamDiscussion() {
             <DialogHeader>
               <DialogTitle>Invite Team Members</DialogTitle>
               <DialogDescription>
-                Enter an email to send a project invitation.
+                Enter an email to send a project invitation via Slack.
               </DialogDescription>
             </DialogHeader>
              <Form {...invitationForm}>
               <form onSubmit={invitationForm.handleSubmit(onInviteSubmit)} className="space-y-4">
+                 <FormField
+                  control={invitationForm.control}
+                  name="projectName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Project Name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Your Project Name" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                 <FormField
                   control={invitationForm.control}
                   name="email"
@@ -142,11 +175,12 @@ export default function TeamDiscussion() {
                     </FormItem>
                   )}
                 />
-                 <DialogClose asChild>
-                    <Button type="submit" disabled={isSendingInvite} className="w-full">
-                      {isSendingInvite ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Send Invitation"}
-                    </Button>
+                <DialogClose asChild>
+                    <Button id="close-invite-dialog" type="button" variant="ghost">Cancel</Button>
                 </DialogClose>
+                <Button type="submit" disabled={isSendingInvite} className="w-full">
+                    {isSendingInvite ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Send Invitation"}
+                </Button>
               </form>
             </Form>
           </DialogContent>
@@ -203,7 +237,7 @@ export default function TeamDiscussion() {
                     <FormItem className="flex-grow">
                     <FormControl>
                         <Input
-                        placeholder="Type your message here..."
+                        placeholder="Ask about project tasks..."
                         autoComplete="off"
                         {...field}
                         />

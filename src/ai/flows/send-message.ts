@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview A simple flow to handle sending messages in a discussion.
+ * @fileOverview A project-focused chatbot flow that answers questions based on provided task data.
  *
  * - sendMessage - A function that handles the message sending process.
  * - SendMessageInput - The input type for the sendMessage function.
@@ -9,10 +9,21 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {z} from 'zod';
+
+const TaskSchema = z.object({
+    id: z.string(),
+    title: z.string(),
+    owner: z.string(),
+    startDate: z.string(),
+    deadline: z.string(),
+    status: z.enum(['To Do', 'In Progress', 'Done']),
+    description: z.string(),
+});
 
 const SendMessageInputSchema = z.object({
   message: z.string().describe('The message from the user.'),
+  tasks: z.array(TaskSchema).describe('The list of current project tasks.'),
 });
 export type SendMessageInput = z.infer<typeof SendMessageInputSchema>;
 
@@ -29,8 +40,20 @@ const prompt = ai.definePrompt({
   name: 'sendMessagePrompt',
   input: {schema: SendMessageInputSchema},
   output: {schema: SendMessageOutputSchema},
-  prompt: `You are a helpful assistant in a team discussion. A user has sent a message.
-Respond to the user's message in a conversational and helpful manner.
+  prompt: `You are an AI project assistant for a team discussion. Your role is to answer questions strictly related to the project tasks provided below.
+
+Use the provided task list as your only source of information. If a user asks a question that is not related to these tasks, politely decline to answer and state that you can only help with project-related questions.
+
+Here is the current list of project tasks:
+{{#each tasks}}
+- Task: "{{title}}" (ID: {{id}})
+  - Status: {{status}}
+  - Assigned to: {{owner}}
+  - Deadline: {{deadline}}
+  - Description: {{description}}
+{{/each}}
+
+Now, respond to the user's message based on the tasks above.
 
 User Message: {{{message}}}
 `,

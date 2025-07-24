@@ -111,7 +111,7 @@ export default function Dashboard() {
       </div>
       
       <AnimatedCard>
-        <TeamDiscussion />
+        <TeamDiscussion tasks={tasks} />
       </AnimatedCard>
 
     </motion.div>
