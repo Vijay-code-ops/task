@@ -88,13 +88,13 @@ export default function ProjectsLayout({
                 </Link>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <Link href="#">
+                <Link href="/">
                   <SidebarMenuButton isActive={pathname === '/team'}><Users />Team Formation</SidebarMenuButton>
                 </Link>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <Link href="#">
-                  <SidebarMenuButton isActive={pathname === '/active'}><Activity />Active Tasks</SidebarMenuButton>
+                <Link href="/active-tasks">
+                  <SidebarMenuButton isActive={pathname === '/active-tasks'}><Activity />Active Tasks</SidebarMenuButton>
                 </Link>
               </SidebarMenuItem>
 
@@ -103,7 +103,7 @@ export default function ProjectsLayout({
               <SidebarGroup>
                 <SidebarGroupLabel>Reports</SidebarGroupLabel>
                  <SidebarMenuItem>
-                  <Link href="#">
+                  <Link href="/">
                     <SidebarMenuButton isActive={pathname === '/gantt'}><BarChartHorizontal />Gantt Chart</SidebarMenuButton>
                   </Link>
                 </SidebarMenuItem>
@@ -119,7 +119,7 @@ export default function ProjectsLayout({
                   </Link>
                 </SidebarMenuItem>
                  <SidebarMenuItem>
-                  <Link href="#">
+                  <Link href="/settings">
                     <SidebarMenuButton isActive={pathname === '/settings'}><Settings/>Settings</SidebarMenuButton>
                   </Link>
                 </SidebarMenuItem>
