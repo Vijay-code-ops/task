@@ -57,21 +57,16 @@ export async function taskBreakdown(
 ): Promise<TaskBreakdownOutput> {
   const breakdownResult = await taskBreakdownFlow(input);
 
-  const complexityPromises = breakdownResult.tasks.map(task => {
+  const tasksWithComplexity = [];
+  for (const task of breakdownResult.tasks) {
     const complexityInput: TaskComplexityInput = {
       title: task.title,
       description: task.description,
     };
-    return estimateTaskComplexity(complexityInput);
-  });
+    const complexity = await estimateTaskComplexity(complexityInput);
+    tasksWithComplexity.push({ ...task, ...complexity });
+  }
 
-  const complexities = await Promise.all(complexityPromises);
-
-  const tasksWithComplexity = breakdownResult.tasks.map((task, index) => ({
-    ...task,
-    ...complexities[index],
-  }));
-  
   return { tasks: tasksWithComplexity };
 }
 
