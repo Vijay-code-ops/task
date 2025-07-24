@@ -109,10 +109,10 @@ export default function TeamDiscussion({ user }: TeamDiscussionProps) {
                 }`}
                 >
                 <Avatar className="h-8 w-8">
-                   {msg.sender === "user" ? (
+                   {msg.sender === "user" && msg.user ? (
                        <>
-                        <AvatarImage src={msg.user?.photoURL ?? ""} alt={msg.user?.displayName ?? ""} />
-                        <AvatarFallback>{msg.user?.displayName?.charAt(0)}</AvatarFallback>
+                        <AvatarImage src={msg.user.photoURL ?? ""} alt={msg.user.displayName ?? ""} />
+                        <AvatarFallback>{msg.user.displayName?.charAt(0)}</AvatarFallback>
                        </>
                    ) : (
                     <AvatarFallback><Bot /></AvatarFallback>
@@ -121,7 +121,7 @@ export default function TeamDiscussion({ user }: TeamDiscussionProps) {
                 
                 <div className={`flex flex-col gap-1 ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}>
                      <div className="flex items-center gap-2">
-                         <span className="text-xs font-semibold">{msg.sender === 'user' ? msg.user?.displayName : 'OrchestrAI'}</span>
+                         <span className="text-xs font-semibold">{msg.sender === 'user' && msg.user ? msg.user.displayName : 'OrchestrAI'}</span>
                          <span className="text-xs text-muted-foreground">{msg.timestamp}</span>
                     </div>
                      <div className={`p-3 rounded-lg max-w-xs md:max-w-md ${
