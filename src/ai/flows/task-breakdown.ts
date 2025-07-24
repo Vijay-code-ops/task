@@ -11,12 +11,14 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { estimateTaskComplexity, type TaskComplexityInput, type TaskComplexityOutput } from './task-complexity';
+import { estimateTaskComplexity, type TaskComplexityInput } from './task-complexity';
 
 const TaskBreakdownInputSchema = z.object({
   projectRequirement: z
     .string()
     .describe('The overall project requirement to break down into tasks.'),
+  teamMembers: z.string().describe('A comma-separated list of team members available for assignment.'),
+  projectDeadline: z.string().describe('The final deadline for the entire project (ISO date string).'),
 });
 export type TaskBreakdownInput = z.infer<typeof TaskBreakdownInputSchema>;
 
@@ -25,9 +27,9 @@ const TaskSchema = z.object({
   owner: z
     .string()
     .describe(
-      'The person responsible for completing the task. Should be the name of a person.'
+      'The person responsible for completing the task. Must be one of the provided team members.'
     ),
-  deadline: z.string().describe('The deadline for the task (ISO date).'),
+  deadline: z.string().describe('The deadline for the task (ISO date), must be before the project deadline.'),
   description: z.string().describe('A short description of the task.'),
 });
 
@@ -72,9 +74,13 @@ const taskBreakdownPrompt = ai.definePrompt({
   output: {schema: z.object({
       tasks: z.array(TaskSchema).describe("A list of tasks generated from the project requirement.")
   })},
-  prompt: `You are a project manager. Break down the following project requirement into a list of individual tasks, each with a title, a short description, owner, and deadline (in ISO date format).
+  prompt: `You are a project manager. Break down the following project requirement into a list of individual tasks.
+Assign each task to one of the available team members.
+Set a realistic deadline for each task, ensuring all tasks are completed before the final project deadline.
 
 Project Requirement: {{{projectRequirement}}}
+Available Team Members: {{{teamMembers}}}
+Project Deadline: {{{projectDeadline}}}
 
 Tasks (JSON format):`,
 });

@@ -7,16 +7,26 @@ import { z } from "zod";
 import { taskBreakdown } from "@/ai/flows/task-breakdown";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import type { Task } from "@/lib/types";
 import { Wand2, Loader2, Clock, Zap } from "lucide-react";
 import { Badge } from "./ui/badge";
+import { Input } from "./ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
+import { CalendarIcon } from "lucide-react";
+import { Calendar } from "./ui/calendar";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 
 const formSchema = z.object({
   projectRequirement: z.string().min(10, "Please provide a more detailed project requirement."),
+  teamMembers: z.string().min(1, "Please enter at least one team member."),
+  projectDeadline: z.date({
+    required_error: "A project deadline is required.",
+  }),
 });
 
 type TaskBreakdownProps = {
@@ -32,6 +42,7 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
     resolver: zodResolver(formSchema),
     defaultValues: {
       projectRequirement: "",
+      teamMembers: "",
     },
   });
 
@@ -39,7 +50,10 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
     setIsLoading(true);
     setGeneratedTasks([]);
     try {
-      const result = await taskBreakdown(values);
+      const result = await taskBreakdown({
+          ...values,
+          projectDeadline: values.projectDeadline.toISOString(),
+      });
       const tasksWithStatus: Task[] = result.tasks.map((task, index) => ({
         ...task,
         id: `task-${Date.now()}-${index}`,
@@ -67,7 +81,7 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
     <Card>
       <CardHeader>
         <CardTitle>AI Task Breakdown &amp; Estimation</CardTitle>
-        <CardDescription>Enter a project requirement and let AI break it down and estimate each task.</CardDescription>
+        <CardDescription>Enter a project requirement, team, and deadline to generate and assign tasks.</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -80,7 +94,7 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
                   <FormLabel>Project Requirement</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="e.g., 'Build a web app for tracking personal expenses with user authentication, data visualization, and budget alerts.'"
+                      placeholder="e.g., 'Build a web app for tracking personal expenses...'"
                       className="min-h-[100px]"
                       {...field}
                     />
@@ -89,6 +103,65 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
                 </FormItem>
               )}
             />
+            <div className="grid md:grid-cols-2 gap-4">
+               <FormField
+                control={form.control}
+                name="teamMembers"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Team Members</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Alice, Bob, Charlie" {...field} />
+                    </FormControl>
+                     <FormDescription>
+                      Comma-separated names.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="projectDeadline"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Project Deadline</FormLabel>
+                     <Popover>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant={"outline"}
+                              className={cn(
+                                "w-full pl-3 text-left font-normal",
+                                !field.value && "text-muted-foreground"
+                              )}
+                            >
+                              {field.value ? (
+                                format(field.value, "PPP")
+                              ) : (
+                                <span>Pick a date</span>
+                              )}
+                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={field.value}
+                            onSelect={field.onChange}
+                            disabled={(date) =>
+                              date < new Date() || date < new Date("1900-01-01")
+                            }
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <Button type="submit" disabled={isLoading} className="w-full">
               {isLoading ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
