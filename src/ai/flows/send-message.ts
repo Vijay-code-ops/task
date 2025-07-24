@@ -42,6 +42,13 @@ const prompt = ai.definePrompt({
   output: {schema: SendMessageOutputSchema},
   prompt: `You are an AI project assistant for a team discussion. Your role is to answer questions strictly related to the project tasks provided below.
 
+You can answer questions about:
+- Which tasks are in progress and who is working on them.
+- Which tasks are completed and who completed them.
+- The time remaining for a specific task or for all tasks assigned to a person.
+
+When asked about time remaining, calculate the difference between the deadline and today's date. Today's date is {{currentDate}}.
+
 Use the provided task list as your only source of information. If a user asks a question that is not related to these tasks, politely decline to answer and state that you can only help with project-related questions.
 
 Here is the current list of project tasks:
@@ -66,7 +73,10 @@ const sendMessageFlow = ai.defineFlow(
     outputSchema: SendMessageOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
+    const {output} = await prompt({
+        ...input,
+        currentDate: new Date().toLocaleDateString('en-CA'), // YYYY-MM-DD
+    });
     return output!;
   }
 );
