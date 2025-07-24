@@ -1,9 +1,9 @@
 'use server';
 
 /**
- * @fileOverview Generates and "sends" a project invitation email.
+ * @fileOverview Generates and sends a project invitation email via Slack.
  *
- * - sendInvitation - A function that handles generating an invitation and join link.
+ * - sendInvitation - A function that handles generating an invitation and posting it to Slack.
  * - SendInvitationInput - The input type for the sendInvitation function.
  * - SendInvitationOutput - The return type for the sendInvitation function.
  */
@@ -36,35 +36,62 @@ const sendInvitationFlow = ai.defineFlow(
     outputSchema: SendInvitationOutputSchema,
   },
   async ({ email, projectName }) => {
-    // In a real application, you would integrate an email service like
-    // SendGrid, Resend, or Firebase Trigger Email extension here.
-    // For now, we'll simulate the action and generate a unique link.
+    const { SLACK_BOT_TOKEN, SLACK_CHANNEL_ID } = process.env;
+
+    if (!SLACK_BOT_TOKEN || !SLACK_CHANNEL_ID) {
+      const errorMessage = "Slack integration is not configured. Please set SLACK_BOT_TOKEN and SLACK_CHANNEL_ID environment variables.";
+      console.error(errorMessage);
+      return {
+        success: false,
+        message: errorMessage,
+      };
+    }
 
     const joinId = uuidv4();
     // In a real app, you would use your actual domain.
     const joinLink = `https://app.orchestrai.com/join/${joinId}`;
 
-    const invitationEmailBody = `
-      Hello!
+    const slackMessage = `
+      :tada: *New Project Invitation!* :tada:
 
-      You have been invited to join the project "${projectName}".
-      Click the link below to accept your invitation:
-      ${joinLink}
+      You've invited *${email}* to join the "*${projectName}*" project.
 
-      Thanks,
-      The OrchestrAI Team
+      Here is their unique joining link:
+      >${joinLink}
     `;
 
-    console.log(`Simulating sending email to: ${email}`);
-    console.log(`Email body: ${invitationEmailBody}`);
-    
-    // Simulate a successful API call to an email service.
-    await new Promise(resolve => setTimeout(resolve, 500));
+    try {
+      const response = await fetch('https://slack.com/api/chat.postMessage', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Authorization': `Bearer ${SLACK_BOT_TOKEN}`,
+        },
+        body: JSON.stringify({
+          channel: SLACK_CHANNEL_ID,
+          text: slackMessage,
+          mrkdwn: true,
+        }),
+      });
 
-    return {
-      success: true,
-      message: `An invitation has been sent to ${email}.`,
-      joinLink: joinLink,
-    };
+      const data = await response.json();
+
+      if (!data.ok) {
+        throw new Error(`Slack API Error: ${data.error}`);
+      }
+      
+      return {
+        success: true,
+        message: `An invitation has been posted to your Slack channel for ${email}.`,
+        joinLink: joinLink,
+      };
+
+    } catch (error: any) {
+      console.error("Failed to send Slack invitation:", error.message);
+      return {
+        success: false,
+        message: `Failed to send invitation via Slack: ${error.message}`,
+      };
+    }
   }
 );
