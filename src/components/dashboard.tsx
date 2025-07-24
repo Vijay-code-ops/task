@@ -9,6 +9,7 @@ import GanttChart from "@/components/gantt-chart";
 import NaturalLanguageUpdater from "@/components/natural-language-updater";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { ListCollapse, GanttChartSquare } from "lucide-react";
+import ProjectOverview from "./project-overview";
 
 const initialTasks: Task[] = [];
 
@@ -29,13 +30,14 @@ export default function Dashboard() {
             <GanttChartSquare className="mr-2" /> Project Timeline
           </TabsTrigger>
         </TabsList>
-        <TabsContent value="planning" className="flex-grow">
+        <TabsContent value="planning" className="flex-grow space-y-6">
+            <ProjectOverview tasks={tasks} />
             <div className="grid md:grid-cols-2 gap-6">
                 <TaskBreakdown setTasks={setTasks} />
                 <DependencyMapper setDependencies={setDependencies} />
             </div>
             {dependencies && (
-                <Card className="mt-6">
+                <Card>
                     <CardHeader>
                         <CardTitle>Inferred Dependencies</CardTitle>
                         <CardDescription>AI-generated task relationships, critical path, and blockers.</CardDescription>
