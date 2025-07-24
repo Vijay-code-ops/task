@@ -7,12 +7,12 @@ import {getAuth} from 'firebase/auth';
 
 // TODO: Replace the following with your app's Firebase project configuration
 const firebaseConfig = {
-  apiKey: 'REPLACE_WITH_YOUR_API_KEY',
-  authDomain: 'REPLACE_WITH_YOUR_AUTH_DOMAIN',
-  projectId: 'REPLACE_WITH_YOUR_PROJECT_ID',
-  storageBucket: 'REPLACE_WITH_YOUR_STORAGE_BUCKET',
-  messagingSenderId: 'REPLACE_WITH_YOUR_MESSAGING_SENDER_ID',
-  appId: 'REPLACE_WITH_YOUR_APP_ID',
+  apiKey: "AIzaSyA9zXzXG0DOyOR-QkxK49pgwI8Jq99nFPw",
+  authDomain: "task-bc0ad.firebaseapp.com",
+  projectId: "task-bc0ad",
+  storageBucket: "task-bc0ad.appspot.com",
+  messagingSenderId: "285864602073",
+  appId: "1:285864602073:web:4c8b6d7a4f5b1e2c16d1c8",
 };
 
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
