@@ -8,7 +8,7 @@ import {getAuth} from 'firebase/auth';
 // TODO: Replace the following with your app's Firebase project configuration
 const firebaseConfig = {
   apiKey: "AIzaSyA9zXzXG0DOyOR-QkxK49pgwI8Jq99nFPw",
-  authDomain: "task-bc0ad.firebaseapp.com",
+  authDomain: "9000-firebase-studio-1753355061944.cluster-htdgsbmflbdmov5xrjithceibm.cloudworkstations.dev",
   projectId: "task-bc0ad",
   storageBucket: "task-bc0ad.appspot.com",
   messagingSenderId: "285864602073",
