@@ -2,20 +2,48 @@
 
 import { useState, useEffect } from "react";
 import type { Task, Dependencies } from "@/lib/types";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { motion, AnimatePresence } from "framer-motion";
 import TaskBreakdown from "@/components/task-breakdown";
 import DependencyMapper from "@/components/dependency-mapper";
 import GanttChart from "@/components/gantt-chart";
 import NaturalLanguageUpdater from "@/components/natural-language-updater";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
-import { ListCollapse, GanttChartSquare, MessageSquare, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import ProjectOverview from "./project-overview";
 import TeamDiscussion from "./team-discussion";
 import { auth } from "@/lib/firebase/client";
-import { GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, type User } from "firebase/auth";
+import { GoogleAuthProvider, signInWithPopup, onAuthStateChanged, type User } from "firebase/auth";
 import { Button } from "./ui/button";
 
 const initialTasks: Task[] = [];
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { y: 20, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    transition: {
+      type: "spring",
+      stiffness: 100,
+    },
+  },
+};
+
+const AnimatedCard = ({ children, className }: { children: React.ReactNode, className?: string }) => (
+  <motion.div variants={itemVariants} className={className}>
+    {children}
+  </motion.div>
+);
 
 export default function Dashboard() {
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
@@ -56,39 +84,50 @@ export default function Dashboard() {
 
   if (!user) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <CardTitle>Welcome to OrchestrAI</CardTitle>
-            <CardDescription>Sign in to continue to your dashboard</CardDescription>
-          </CardHeader>
-          <CardContent className="flex justify-center">
-            <Button onClick={signInWithGoogle}>Sign in with Google</Button>
-          </CardContent>
-        </Card>
-      </div>
+      <AnimatePresence>
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.9 }}
+          className="flex items-center justify-center h-screen"
+        >
+          <Card className="w-full max-w-md">
+            <CardHeader className="text-center">
+              <CardTitle>Welcome to OrchestrAI</CardTitle>
+              <CardDescription>Sign in to continue to your dashboard</CardDescription>
+            </CardHeader>
+            <CardContent className="flex justify-center">
+              <Button onClick={signInWithGoogle}>Sign in with Google</Button>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </AnimatePresence>
     );
   }
 
   return (
-    <div className="flex-1 flex flex-col p-4 md:p-6 lg:p-8">
-      <Tabs defaultValue="planning" className="flex flex-col w-full h-full">
-        <TabsList className="grid w-full grid-cols-3 mb-4">
-          <TabsTrigger value="planning"><ListCollapse className="mr-2" /> Project Planning</TabsTrigger>
-          <TabsTrigger value="timeline" disabled={tasks.length === 0}>
-            <GanttChartSquare className="mr-2" /> Project Timeline
-          </TabsTrigger>
-          <TabsTrigger value="discussion">
-            <MessageSquare className="mr-2" /> Team Discussion
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value="planning" className="flex-grow space-y-6">
-            <ProjectOverview tasks={tasks} />
-            <div className="grid md:grid-cols-2 gap-6">
-                <TaskBreakdown setTasks={setTasks} />
-                <DependencyMapper setDependencies={setDependencies} />
-            </div>
+    <motion.div 
+      className="flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6"
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+    >
+      <AnimatedCard>
+        <ProjectOverview tasks={tasks} />
+      </AnimatedCard>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <motion.div className="lg:col-span-2 space-y-6">
+          <AnimatedCard>
+             <GanttChart tasks={tasks} />
+          </AnimatedCard>
+          <AnimatePresence>
             {dependencies && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+              >
                 <Card>
                     <CardHeader>
                         <CardTitle>Inferred Dependencies</CardTitle>
@@ -109,22 +148,28 @@ export default function Dashboard() {
                         </div>
                     </CardContent>
                 </Card>
+              </motion.div>
             )}
-        </TabsContent>
-        <TabsContent value="timeline" className="flex-grow">
-          <div className="grid lg:grid-cols-3 gap-6 h-full">
-            <div className="lg:col-span-2">
-              <GanttChart tasks={tasks} />
-            </div>
-            <div>
+          </AnimatePresence>
+        </motion.div>
+        
+        <motion.div className="lg:col-span-1 space-y-6">
+           <AnimatedCard>
+             <TaskBreakdown setTasks={setTasks} />
+           </AnimatedCard>
+           <AnimatedCard>
+             <DependencyMapper setDependencies={setDependencies} />
+           </AnimatedCard>
+           <AnimatedCard>
               <NaturalLanguageUpdater tasks={tasks} onTaskUpdate={handleTaskUpdate} />
-            </div>
-          </div>
-        </TabsContent>
-         <TabsContent value="discussion" className="flex-grow">
-          <TeamDiscussion user={user}/>
-        </TabsContent>
-      </Tabs>
-    </div>
+           </AnimatedCard>
+        </motion.div>
+      </div>
+      
+      <AnimatedCard>
+        <TeamDiscussion user={user}/>
+      </AnimatedCard>
+
+    </motion.div>
   );
 }
