@@ -93,22 +93,22 @@ export default function Home() {
           <SidebarContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <Link href="/" legacyBehavior passHref>
+                <Link href="/">
                   <SidebarMenuButton isActive={pathname === '/'}><LayoutDashboard />Dashboard</SidebarMenuButton>
                 </Link>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <Link href="/projects" legacyBehavior passHref>
+                <Link href="/projects">
                   <SidebarMenuButton isActive={pathname === '/projects'}><FolderArchive />Projects</SidebarMenuButton>
                 </Link>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <Link href="#" legacyBehavior passHref>
+                <Link href="#">
                   <SidebarMenuButton isActive={pathname === '/team'}><Users />Team Formation</SidebarMenuButton>
                 </Link>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <Link href="#" legacyBehavior passHref>
+                <Link href="#">
                   <SidebarMenuButton isActive={pathname === '/active'}><Activity />Active Tasks</SidebarMenuButton>
                 </Link>
               </SidebarMenuItem>
@@ -118,7 +118,7 @@ export default function Home() {
               <SidebarGroup>
                 <SidebarGroupLabel>Reports</SidebarGroupLabel>
                  <SidebarMenuItem>
-                  <Link href="#" legacyBehavior passHref>
+                  <Link href="#">
                     <SidebarMenuButton isActive={pathname === '/gantt'}><BarChartHorizontal />Gantt Chart</SidebarMenuButton>
                   </Link>
                 </SidebarMenuItem>
@@ -129,12 +129,12 @@ export default function Home() {
            <SidebarFooter className="p-2 mt-auto border-t">
               <SidebarMenu>
                  <SidebarMenuItem>
-                  <Link href="/admin" legacyBehavior passHref>
+                  <Link href="/admin">
                     <SidebarMenuButton isActive={pathname === '/admin'}><Shield/>Admin</SidebarMenuButton>
                   </Link>
                 </SidebarMenuItem>
                  <SidebarMenuItem>
-                  <Link href="#" legacyBehavior passHref>
+                  <Link href="#">
                     <SidebarMenuButton isActive={pathname === '/settings'}><Settings/>Settings</SidebarMenuButton>
                   </Link>
                 </SidebarMenuItem>
