@@ -9,10 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import type { Task } from "@/lib/types";
-import { Wand2, Loader2, Clock, Zap, Lightbulb } from "lucide-react";
+import { Wand2, Loader2, Clock, Zap, Lightbulb, User, CalendarDays } from "lucide-react";
 import { Badge } from "./ui/badge";
 import { Input } from "./ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
@@ -20,7 +19,7 @@ import { CalendarIcon } from "lucide-react";
 import { Calendar } from "./ui/calendar";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./ui/accordion";
 
 const formSchema = z.object({
   projectRequirement: z.string().min(10, "Please provide a more detailed project requirement."),
@@ -217,56 +216,43 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
           </form>
         </Form>
         {generatedTasks.length > 0 && (
-          <div className="mt-6">
-            <h3 className="font-semibold mb-2">Generated Tasks</h3>
-            <div className="border rounded-md">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Title</TableHead>
-                    <TableHead>Owner</TableHead>
-                    <TableHead>Start Date</TableHead>
-                    <TableHead>Deadline</TableHead>
-                    <TableHead className="text-center"><Zap className="inline h-4 w-4" /></TableHead>
-                    <TableHead className="text-center"><Clock className="inline h-4 w-4" /></TableHead>
-                    <TableHead className="text-center">Reco</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {generatedTasks.map((task) => (
-                    <TableRow key={task.id}>
-                      <TableCell>{task.title}</TableCell>
-                      <TableCell>{task.owner}</TableCell>
-                      <TableCell>{new Date(task.startDate).toLocaleDateString()}</TableCell>
-                      <TableCell>{new Date(task.deadline).toLocaleDateString()}</TableCell>
-                      <TableCell className="text-center">
+           <div className="mt-6">
+            <h3 className="font-semibold mb-4">Generated Tasks</h3>
+            <Accordion type="single" collapsible className="w-full">
+              {generatedTasks.map(task => (
+                <AccordionItem value={task.id} key={task.id}>
+                  <AccordionTrigger>
+                    <div className="flex-1 text-left">
+                      <p className="font-semibold">{task.title}</p>
+                      <div className="flex items-center gap-4 text-xs text-muted-foreground mt-1">
+                          <span className="flex items-center gap-1.5"><User /> {task.owner}</span>
+                          <span className="flex items-center gap-1.5"><CalendarDays /> {new Date(task.startDate).toLocaleDateString()} - {new Date(task.deadline).toLocaleDateString()}</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 ml-4">
                         <Badge variant={
                           task.complexity === 'High' ? 'destructive' : 
                           task.complexity === 'Medium' ? 'secondary' : 'default'
                         }>
-                          {task.complexity}
+                          <Zap className="mr-1.5" /> {task.complexity}
                         </Badge>
-                      </TableCell>
-                      <TableCell className="text-center">{task.estimatedHours}h</TableCell>
-                      <TableCell className="text-center">
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger>
-                                    <Lightbulb className="h-4 w-4 text-yellow-400" />
-                                </TooltipTrigger>
-                                <TooltipContent className="max-w-xs">
-                                    <p className="font-semibold">Recommendation for {task.owner}:</p>
-                                    <p>{task.recommendations}</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </div>
+                        <Badge variant="outline"><Clock className="mr-1.5" /> {task.estimatedHours}h</Badge>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="space-y-4">
+                    <p className="text-sm text-muted-foreground">{task.description}</p>
+                    <div className="bg-muted/50 p-3 rounded-md border">
+                      <h4 className="font-semibold flex items-center mb-2 text-sm">
+                        <Lightbulb className="h-4 w-4 mr-2 text-yellow-400" />
+                        Recommendation for {task.owner}
+                      </h4>
+                      <p className="text-sm">{task.recommendations}</p>
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+           </div>
         )}
       </CardContent>
     </Card>
