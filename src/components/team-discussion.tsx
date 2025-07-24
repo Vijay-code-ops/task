@@ -15,8 +15,7 @@ import { Send, Loader2, Bot, UserPlus } from "lucide-react";
 import { ScrollArea } from "./ui/scroll-area";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import type { User } from "firebase/auth";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
-import { Textarea } from "./ui/textarea";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from "./ui/dialog";
 
 const messageFormSchema = z.object({
   message: z.string().min(1, "Message cannot be empty."),
@@ -43,7 +42,6 @@ type TeamDiscussionProps = {
 export default function TeamDiscussion({ user }: TeamDiscussionProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [isSendingInvite, setIsSendingInvite] = useState(false);
-  const [invitation, setInvitation] = useState<{ email: string; message: string } | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const { toast } = useToast();
 
@@ -106,20 +104,24 @@ export default function TeamDiscussion({ user }: TeamDiscussionProps) {
 
   async function onInviteSubmit(values: z.infer<typeof invitationFormSchema>) {
     setIsSendingInvite(true);
-    setInvitation(null);
     try {
       const result = await sendInvitation({ email: values.email, projectName: "OrchestrAI" });
-      setInvitation({ email: values.email, message: result.invitationMessage });
-      toast({
-        title: "Invitation Ready",
-        description: "An invitation has been generated for you to send.",
-      });
-    } catch (error) {
+      if (result.success) {
+        toast({
+          title: "Invitation Sent!",
+          description: result.message,
+        });
+        invitationForm.reset();
+        // Keep dialog open by not calling a setter here, or use controlled dialog if needed
+      } else {
+        throw new Error(result.message);
+      }
+    } catch (error: any) {
        console.error("Error sending invitation:", error);
        toast({
         variant: "destructive",
-        title: "Uh oh! Something went wrong.",
-        description: "There was a problem generating the invitation.",
+        title: "Invitation Failed",
+        description: error.message || "There was a problem sending the invitation.",
       });
     } finally {
       setIsSendingInvite(false);
@@ -144,7 +146,7 @@ export default function TeamDiscussion({ user }: TeamDiscussionProps) {
             <DialogHeader>
               <DialogTitle>Invite Team Members</DialogTitle>
               <DialogDescription>
-                Enter an email to generate a shareable invitation message.
+                Enter an email to send a project invitation.
               </DialogDescription>
             </DialogHeader>
              <Form {...invitationForm}>
@@ -162,18 +164,13 @@ export default function TeamDiscussion({ user }: TeamDiscussionProps) {
                     </FormItem>
                   )}
                 />
-                <Button type="submit" disabled={isSendingInvite} className="w-full">
-                  {isSendingInvite ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Generate Invitation"}
-                </Button>
+                 <DialogClose asChild>
+                    <Button type="submit" disabled={isSendingInvite} className="w-full">
+                      {isSendingInvite ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Send Invitation"}
+                    </Button>
+                </DialogClose>
               </form>
             </Form>
-            {invitation && (
-              <div className="space-y-4 pt-4">
-                  <h4 className="font-medium">Invitation for {invitation.email}:</h4>
-                  <Textarea readOnly value={invitation.message} className="h-48" />
-                  <Button onClick={() => navigator.clipboard.writeText(invitation.message)} className="w-full">Copy to Clipboard</Button>
-              </div>
-            )}
           </DialogContent>
         </Dialog>
       </CardHeader>
