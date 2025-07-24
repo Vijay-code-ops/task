@@ -255,6 +255,7 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
                                     <Lightbulb className="h-4 w-4 text-yellow-400" />
                                 </TooltipTrigger>
                                 <TooltipContent className="max-w-xs">
+                                    <p className="font-semibold">Recommendation for {task.owner}:</p>
                                     <p>{task.recommendations}</p>
                                 </TooltipContent>
                             </Tooltip>
