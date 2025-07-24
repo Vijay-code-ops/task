@@ -8,6 +8,7 @@ export function useIsMobile() {
   React.useEffect(() => {
     const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`)
     
+    // Set the state to the correct value after the initial render.
     setIsMobile(mql.matches);
 
     const onChange = (e: MediaQueryListEvent) => {
