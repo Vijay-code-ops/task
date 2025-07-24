@@ -1,6 +1,6 @@
 "use client";
 
-import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarInset, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
+import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarInset, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarSeparator, SidebarGroup, SidebarGroupLabel, SidebarFooter } from '@/components/ui/sidebar';
 import { Logo } from '@/components/icons/logo';
 import Dashboard from '@/components/dashboard';
 import { Button } from '@/components/ui/button';
@@ -8,7 +8,7 @@ import { auth } from '@/lib/firebase/client';
 import { useAuthState } from 'react-firebase-hooks/auth';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { LogOut, User as UserIcon, Loader2, LayoutDashboard, Shield } from 'lucide-react';
+import { LogOut, User as UserIcon, Loader2, LayoutDashboard, Shield, Users, Activity, BarChartHorizontal, Settings } from 'lucide-react';
 import { signOut } from 'firebase/auth';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -85,12 +85,43 @@ export default function Home() {
                 </Link>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                 <Link href="/admin" legacyBehavior passHref>
-                  <SidebarMenuButton isActive={pathname === '/admin'}><Shield/>Admin</SidebarMenuButton>
+                <Link href="#" legacyBehavior passHref>
+                  <SidebarMenuButton isActive={pathname === '/team'}><Users />Team Formation</SidebarMenuButton>
                 </Link>
               </SidebarMenuItem>
+              <SidebarMenuItem>
+                <Link href="#" legacyBehavior passHref>
+                  <SidebarMenuButton isActive={pathname === '/active'}><Activity />Active Tasks</SidebarMenuButton>
+                </Link>
+              </SidebarMenuItem>
+
+              <SidebarSeparator className="my-2" />
+
+              <SidebarGroup>
+                <SidebarGroupLabel>Reports</SidebarGroupLabel>
+                 <SidebarMenuItem>
+                  <Link href="#" legacyBehavior passHref>
+                    <SidebarMenuButton isActive={pathname === '/gantt'}><BarChartHorizontal />Gantt Chart</SidebarMenuButton>
+                  </Link>
+                </SidebarMenuItem>
+              </SidebarGroup>
+
             </SidebarMenu>
           </SidebarContent>
+           <SidebarFooter className="p-2 mt-auto border-t">
+              <SidebarMenu>
+                 <SidebarMenuItem>
+                  <Link href="/admin" legacyBehavior passHref>
+                    <SidebarMenuButton isActive={pathname === '/admin'}><Shield/>Admin</SidebarMenuButton>
+                  </Link>
+                </SidebarMenuItem>
+                 <SidebarMenuItem>
+                  <Link href="#" legacyBehavior passHref>
+                    <SidebarMenuButton isActive={pathname === '/settings'}><Settings/>Settings</SidebarMenuButton>
+                  </Link>
+                </SidebarMenuItem>
+              </SidebarMenu>
+           </SidebarFooter>
         </Sidebar>
         <SidebarInset>
            <div className="p-4 border-b flex items-center justify-between gap-4 lg:hidden">
