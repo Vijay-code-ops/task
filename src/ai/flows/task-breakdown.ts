@@ -13,11 +13,16 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import { estimateTaskComplexity, type TaskComplexityInput } from './task-complexity';
 
+const TeamMemberSchema = z.object({
+    name: z.string(),
+    role: z.string(),
+});
+
 const TaskBreakdownInputSchema = z.object({
   projectRequirement: z
     .string()
     .describe('The overall project requirement to break down into tasks.'),
-  teamMembers: z.string().describe('A comma-separated list of team members available for assignment.'),
+  teamMembers: z.array(TeamMemberSchema).describe('A list of team members and their roles.'),
   projectStartDate: z.string().describe('The start date for the entire project (ISO date string).'),
   projectDeadline: z.string().describe('The final deadline for the entire project (ISO date string).'),
 });
@@ -78,12 +83,15 @@ const taskBreakdownPrompt = ai.definePrompt({
       tasks: z.array(TaskSchema).describe("A list of tasks generated from the project requirement.")
   })},
   prompt: `You are a project manager. Break down the following project requirement into a list of individual tasks.
-Assign each task to one of the available team members.
+Assign each task to the most appropriate team member based on their designated role.
 Set a realistic start and end deadline for each task, ensuring all tasks start after the project start date and are completed before the final project deadline.
-For each task, provide a helpful and personalized recommendation on how to best approach it, addressed to the specific person assigned. For example: "Alice, you should start by researching competitor solutions..." or "Bob, since you're skilled in UI, focus on creating a clean and intuitive design.".
+For each task, provide a helpful and personalized recommendation on how to best approach it, addressed to the specific person assigned. For example: "Alice (Frontend Developer), you should start by creating the component structure..." or "Bob (Backend), focus on designing the database schema first.".
 
 Project Requirement: {{{projectRequirement}}}
-Available Team Members: {{{teamMembers}}}
+Available Team Members & Roles: 
+{{#each teamMembers}}
+- {{name}} ({{role}})
+{{/each}}
 Project Start Date: {{{projectStartDate}}}
 Project Deadline: {{{projectDeadline}}}
 
