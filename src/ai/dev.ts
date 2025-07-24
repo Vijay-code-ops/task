@@ -7,3 +7,4 @@ import '@/ai/flows/natural-language-updates.ts';
 import '@/ai/flows/task-complexity.ts';
 import '@/ai/flows/role-suggestion.ts';
 import '@/ai/flows/send-message.ts';
+import '@/ai/flows/send-invitation.ts';

@@ -5,19 +5,25 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { sendMessage } from "@/ai/flows/send-message";
+import { sendInvitation } from "@/ai/flows/send-invitation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Send, Loader2, Bot } from "lucide-react";
+import { Send, Loader2, Bot, UserPlus } from "lucide-react";
 import { ScrollArea } from "./ui/scroll-area";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import type { User } from "firebase/auth";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
+import { Textarea } from "./ui/textarea";
 
-
-const formSchema = z.object({
+const messageFormSchema = z.object({
   message: z.string().min(1, "Message cannot be empty."),
+});
+
+const invitationFormSchema = z.object({
+  email: z.string().email("Please enter a valid email address."),
 });
 
 type Message = {
@@ -36,17 +42,26 @@ type TeamDiscussionProps = {
 
 export default function TeamDiscussion({ user }: TeamDiscussionProps) {
   const [isLoading, setIsLoading] = useState(false);
+  const [isSendingInvite, setIsSendingInvite] = useState(false);
+  const [invitation, setInvitation] = useState<{ email: string; message: string } | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const { toast } = useToast();
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+  const messageForm = useForm<z.infer<typeof messageFormSchema>>({
+    resolver: zodResolver(messageFormSchema),
     defaultValues: {
       message: "",
     },
   });
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  const invitationForm = useForm<z.infer<typeof invitationFormSchema>>({
+    resolver: zodResolver(invitationFormSchema),
+    defaultValues: {
+      email: "",
+    },
+  });
+
+  async function onMessageSubmit(values: z.infer<typeof messageFormSchema>) {
     if (!user) {
         toast({
             variant: "destructive",
@@ -66,7 +81,7 @@ export default function TeamDiscussion({ user }: TeamDiscussionProps) {
       }
     };
     setMessages((prev) => [...prev, userMessage]);
-    form.reset();
+    messageForm.reset();
 
     try {
       const result = await sendMessage(values);
@@ -83,23 +98,87 @@ export default function TeamDiscussion({ user }: TeamDiscussionProps) {
         title: "Uh oh! Something went wrong.",
         description: "There was a problem sending your message.",
       });
-      // remove the user message if the AI fails
       setMessages(prev => prev.slice(0, -1));
     } finally {
       setIsLoading(false);
     }
   }
 
+  async function onInviteSubmit(values: z.infer<typeof invitationFormSchema>) {
+    setIsSendingInvite(true);
+    setInvitation(null);
+    try {
+      const result = await sendInvitation({ email: values.email, projectName: "OrchestrAI" });
+      setInvitation({ email: values.email, message: result.invitationMessage });
+      toast({
+        title: "Invitation Ready",
+        description: "An invitation has been generated for you to send.",
+      });
+    } catch (error) {
+       console.error("Error sending invitation:", error);
+       toast({
+        variant: "destructive",
+        title: "Uh oh! Something went wrong.",
+        description: "There was a problem generating the invitation.",
+      });
+    } finally {
+      setIsSendingInvite(false);
+    }
+  }
+
+
   return (
     <Card className="h-full flex flex-col max-w-4xl mx-auto w-full">
-      <CardHeader>
-        <CardTitle>Team Discussion</CardTitle>
-        <CardDescription>
-          A shared workspace for your team to collaborate and discuss the project.
-        </CardDescription>
+      <CardHeader className="flex flex-row items-start justify-between">
+        <div>
+            <CardTitle>Team Discussion</CardTitle>
+            <CardDescription>
+            A shared workspace for your team to collaborate and discuss the project.
+            </CardDescription>
+        </div>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="outline"><UserPlus className="mr-2" /> Invite Members</Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Invite Team Members</DialogTitle>
+              <DialogDescription>
+                Enter an email to generate a shareable invitation message.
+              </DialogDescription>
+            </DialogHeader>
+             <Form {...invitationForm}>
+              <form onSubmit={invitationForm.handleSubmit(onInviteSubmit)} className="space-y-4">
+                <FormField
+                  control={invitationForm.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email</FormLabel>
+                      <FormControl>
+                        <Input placeholder="name@example.com" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button type="submit" disabled={isSendingInvite} className="w-full">
+                  {isSendingInvite ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Generate Invitation"}
+                </Button>
+              </form>
+            </Form>
+            {invitation && (
+              <div className="space-y-4 pt-4">
+                  <h4 className="font-medium">Invitation for {invitation.email}:</h4>
+                  <Textarea readOnly value={invitation.message} className="h-48" />
+                  <Button onClick={() => navigator.clipboard.writeText(invitation.message)} className="w-full">Copy to Clipboard</Button>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </CardHeader>
       <CardContent className="flex flex-col flex-grow">
-        <ScrollArea className="flex-grow h-[calc(100vh-300px)] pr-4">
+        <ScrollArea className="flex-grow h-[calc(100vh-350px)] pr-4">
             <div className="space-y-6">
             {messages.map((msg, index) => (
                 <div
@@ -143,10 +222,10 @@ export default function TeamDiscussion({ user }: TeamDiscussionProps) {
             </div>
         </ScrollArea>
         <div className="mt-4">
-            <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="flex gap-2">
+            <Form {...messageForm}>
+            <form onSubmit={messageForm.handleSubmit(onMessageSubmit)} className="flex gap-2">
                 <FormField
-                control={form.control}
+                control={messageForm.control}
                 name="message"
                 render={({ field }) => (
                     <FormItem className="flex-grow">
