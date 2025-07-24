@@ -1,6 +1,6 @@
 "use client";
 
-import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
+import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarInset, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
 import { Logo } from '@/components/icons/logo';
 import Dashboard from '@/components/dashboard';
 import { Button } from '@/components/ui/button';
@@ -8,8 +8,11 @@ import { auth } from '@/lib/firebase/client';
 import { useAuthState } from 'react-firebase-hooks/auth';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { LogOut, User as UserIcon, Loader2 } from 'lucide-react';
+import { LogOut, User as UserIcon, Loader2, LayoutDashboard, Shield } from 'lucide-react';
 import { signOut } from 'firebase/auth';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
 
 function UserNav() {
   const [user, loading] = useAuthState(auth);
@@ -58,6 +61,7 @@ function UserNav() {
 
 export default function Home() {
   const [user] = useAuthState(auth);
+  const pathname = usePathname();
 
   return (
     <SidebarProvider>
@@ -74,7 +78,18 @@ export default function Home() {
             </div>
           </SidebarHeader>
           <SidebarContent>
-            {/* Navigation items can be added here in the future */}
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <Link href="/" legacyBehavior passHref>
+                  <SidebarMenuButton isActive={pathname === '/'}><LayoutDashboard />Dashboard</SidebarMenuButton>
+                </Link>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                 <Link href="/admin" legacyBehavior passHref>
+                  <SidebarMenuButton isActive={pathname === '/admin'}><Shield/>Admin</SidebarMenuButton>
+                </Link>
+              </SidebarMenuItem>
+            </SidebarMenu>
           </SidebarContent>
         </Sidebar>
         <SidebarInset>
