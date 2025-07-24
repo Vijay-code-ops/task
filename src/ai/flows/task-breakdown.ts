@@ -80,7 +80,7 @@ const taskBreakdownPrompt = ai.definePrompt({
   prompt: `You are a project manager. Break down the following project requirement into a list of individual tasks.
 Assign each task to one of the available team members.
 Set a realistic start and end deadline for each task, ensuring all tasks start after the project start date and are completed before the final project deadline.
-For each task, provide a helpful and personalized recommendation on how to best approach it, addressed to the specific person assigned.
+For each task, provide a helpful and personalized recommendation on how to best approach it, addressed to the specific person assigned. For example: "Alice, you should start by researching competitor solutions..." or "Bob, since you're skilled in UI, focus on creating a clean and intuitive design.".
 
 Project Requirement: {{{projectRequirement}}}
 Available Team Members: {{{teamMembers}}}
