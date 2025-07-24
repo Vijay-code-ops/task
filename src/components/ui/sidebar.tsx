@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -187,10 +188,10 @@ const Sidebar = React.forwardRef<
     ref
   ) => {
     const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
-    const [isClient, setIsClient] = React.useState(false)
+    const [isMounted, setIsMounted] = React.useState(false)
 
     React.useEffect(() => {
-      setIsClient(true)
+      setIsMounted(true)
     }, [])
 
     if (collapsible === "none") {
@@ -208,7 +209,7 @@ const Sidebar = React.forwardRef<
       )
     }
 
-    if (!isClient) {
+    if (!isMounted) {
        // Render a placeholder on the server and initial client render
       return (
          <div
