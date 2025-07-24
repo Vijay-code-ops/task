@@ -99,7 +99,7 @@ const taskBreakdownFlow = ai.defineFlow(
     }),
   },
   async input => {
-    const {output} = await taskBreakdownPrompt(input);
+    const {output} = await taskBreakdownPrompt(input, {model: 'googleai/gemini-1.5-pro-latest'});
     return output!;
   }
 );
