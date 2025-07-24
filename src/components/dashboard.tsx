@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { Task, Dependencies } from "@/lib/types";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import TaskBreakdown from "@/components/task-breakdown";
@@ -8,19 +8,65 @@ import DependencyMapper from "@/components/dependency-mapper";
 import GanttChart from "@/components/gantt-chart";
 import NaturalLanguageUpdater from "@/components/natural-language-updater";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
-import { ListCollapse, GanttChartSquare, MessageSquare } from "lucide-react";
+import { ListCollapse, GanttChartSquare, MessageSquare, Loader2 } from "lucide-react";
 import ProjectOverview from "./project-overview";
 import TeamDiscussion from "./team-discussion";
+import { auth } from "@/lib/firebase/client";
+import { GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, type User } from "firebase/auth";
+import { Button } from "./ui/button";
 
 const initialTasks: Task[] = [];
 
 export default function Dashboard() {
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
   const [dependencies, setDependencies] = useState<Dependencies>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
 
   const handleTaskUpdate = (updatedTask: Task) => {
     setTasks(prevTasks => prevTasks.map(task => task.id === updatedTask.id ? updatedTask : task));
   };
+
+  const signInWithGoogle = async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (error) {
+      console.error("Error signing in with Google", error);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <Loader2 className="h-12 w-12 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <CardTitle>Welcome to OrchestrAI</CardTitle>
+            <CardDescription>Sign in to continue to your dashboard</CardDescription>
+          </CardHeader>
+          <CardContent className="flex justify-center">
+            <Button onClick={signInWithGoogle}>Sign in with Google</Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="flex-1 flex flex-col p-4 md:p-6 lg:p-8">
