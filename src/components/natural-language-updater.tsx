@@ -112,7 +112,7 @@ export default function NaturalLanguageUpdater({ tasks, onTaskUpdate }: NaturalL
                     <SelectContent>
                       {tasks.map((task) => (
                         <SelectItem key={task.id} value={task.id}>
-                          {task.title}
+                          {task.title} ({task.owner})
                         </SelectItem>
                       ))}
                     </SelectContent>
