@@ -117,7 +117,7 @@ export default function Dashboard() {
       </AnimatedCard>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        <motion.div className="lg:col-span-2 space-y-6">
+        <div className="lg:col-span-2 space-y-6">
           <AnimatedCard>
              <GanttChart tasks={tasks} />
           </AnimatedCard>
@@ -151,9 +151,9 @@ export default function Dashboard() {
               </motion.div>
             )}
           </AnimatePresence>
-        </motion.div>
+        </div>
         
-        <motion.div className="lg:col-span-1 space-y-6">
+        <div className="lg:col-span-1 space-y-6">
            <AnimatedCard>
              <TaskBreakdown setTasks={setTasks} />
            </AnimatedCard>
@@ -163,7 +163,7 @@ export default function Dashboard() {
            <AnimatedCard>
               <NaturalLanguageUpdater tasks={tasks} onTaskUpdate={handleTaskUpdate} />
            </AnimatedCard>
-        </motion.div>
+        </div>
       </div>
       
       <AnimatedCard>
