@@ -71,7 +71,7 @@ export default function DashboardLayout({
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <Link href="/team">
-                  <SidebarMenuButton isActive={pathname === '/team'}><Users />Team Formation</SidebarMenuButton>
+                  <SidebarMenuButton isActive={pathname === '/team'}><Users />Team</SidebarMenuButton>
                 </Link>
               </SidebarMenuItem>
               <SidebarMenuItem>
