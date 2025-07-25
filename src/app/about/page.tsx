@@ -11,7 +11,7 @@ const teamMembers = [
   {
     name: "Alex Johnson",
     role: "Founder & CEO",
-    avatar: "https://i.pravatar.cc/150?u=a042581f4e29026024d",
+    avatar: "",
     social: {
       twitter: "#",
       linkedin: "#",
@@ -21,7 +21,7 @@ const teamMembers = [
   {
     name: "Samantha Lee",
     role: "Lead AI Engineer",
-    avatar: "https://i.pravatar.cc/150?u=a042581f4e29026704d",
+    avatar: "",
      social: {
       twitter: "#",
       linkedin: "#",
@@ -31,7 +31,7 @@ const teamMembers = [
   {
     name: "Shankar",
     role: "Lead Engineer",
-    avatar: "https://storage.googleapis.com/res-block-builder/user_124/1753448839841.png",
+    avatar: "",
      social: {
       twitter: "#",
       linkedin: "#",
@@ -41,7 +41,7 @@ const teamMembers = [
   {
     name: "David Chen",
     role: "Head of Product",
-    avatar: "https://i.pravatar.cc/150?u=a04258114e29026702d",
+    avatar: "",
      social: {
       twitter: "#",
       linkedin: "#",
@@ -51,7 +51,7 @@ const teamMembers = [
     {
     name: "Maria Garcia",
     role: "Lead Designer",
-    avatar: "https://i.pravatar.cc/150?u=a042581f4e29026705d",
+    avatar: "",
      social: {
       twitter: "#",
       linkedin: "#",
