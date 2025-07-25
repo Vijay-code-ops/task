@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { taskBreakdown } from "@/ai/flows/task-breakdown";
 import { suggestRoles } from "@/ai/flows/role-suggestion";
+import { generateCode } from "@/ai/flows/generate-code";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -22,7 +23,6 @@ import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
-import { ScrollArea } from "./ui/scroll-area";
 
 const teamMemberSchema = z.object({
   name: z.string().min(1, "Name cannot be empty."),
@@ -47,6 +47,7 @@ type TaskBreakdownProps = {
 export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [isSuggestingRoles, setIsSuggestingRoles] = useState(false);
+  const [isGeneratingCode, setIsGeneratingCode] = useState<string | null>(null);
   const [suggestedRoles, setSuggestedRoles] = useState<string[]>([]);
   const [generatedTasks, setGeneratedTasks] = useState<Task[]>([]);
   const { toast } = useToast();
@@ -93,6 +94,41 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
     }
   }
 
+  async function handleGenerateCode(task: Task) {
+    setIsGeneratingCode(task.id);
+    try {
+        const teamMember = form.getValues("teamMembers").find(m => m.name === task.owner);
+        if (!teamMember) throw new Error("Could not find the assigned team member's role.");
+
+        const result = await generateCode({
+            taskTitle: task.title,
+            taskDescription: task.description,
+            assigneeRole: teamMember.role,
+        });
+
+        const updatedTasks = generatedTasks.map(t =>
+            t.id === task.id ? { ...t, generatedCode: result.code } : t
+        );
+        setGeneratedTasks(updatedTasks);
+        setTasks(updatedTasks);
+
+        toast({
+            title: "Code Generated!",
+            description: `Code snippet for "${task.title}" has been created.`,
+        });
+
+    } catch (error) {
+        console.error("Error generating code:", error);
+        toast({
+            variant: "destructive",
+            title: "Code Generation Failed",
+            description: "There was a problem generating the code snippet.",
+        });
+    } finally {
+        setIsGeneratingCode(null);
+    }
+}
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     setGeneratedTasks([]);
@@ -112,7 +148,7 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
       setTasks(tasksWithStatus);
       toast({
         title: "Tasks Generated",
-        description: `${tasksWithStatus.length} tasks have been successfully created with complexity estimates.`,
+        description: `${tasksWithStatus.length} tasks have been successfully created.`,
       });
     } catch (error) {
       console.error("Error breaking down task:", error);
@@ -350,6 +386,29 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
                         Recommendation for {task.owner}
                       </h4>
                       <p className="text-sm">{task.recommendations}</p>
+                    </div>
+                    <div>
+                      <Button 
+                        size="sm"
+                        variant="outline" 
+                        onClick={() => handleGenerateCode(task)}
+                        disabled={isGeneratingCode !== null}
+                      >
+                         {isGeneratingCode === task.id ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                         ) : (
+                            <Code className="mr-2 h-4 w-4" />
+                         )}
+                         {task.generatedCode ? 'Regenerate Code' : 'Generate Code'}
+                      </Button>
+
+                      {task.generatedCode && (
+                          <div className="mt-4 rounded-md bg-background border p-4">
+                              <pre className="text-xs text-wrap">
+                                <code>{task.generatedCode}</code>
+                              </pre>
+                          </div>
+                      )}
                     </div>
                   </AccordionContent>
                 </AccordionItem>
