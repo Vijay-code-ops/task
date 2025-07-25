@@ -29,6 +29,16 @@ const teamMembers = [
     },
   },
   {
+    name: "Rohan Sharma",
+    role: "Lead Engineer",
+    avatar: "https://i.pravatar.cc/150?u=a042581f4e29026706d",
+     social: {
+      twitter: "#",
+      linkedin: "#",
+      github: "#",
+    },
+  },
+  {
     name: "David Chen",
     role: "Head of Product",
     avatar: "https://i.pravatar.cc/150?u=a04258114e29026702d",
@@ -107,7 +117,7 @@ export default function AboutPage() {
             <h2 className="text-3xl md:text-4xl font-bold tracking-tighter mb-12">
               Meet the Team
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
               {teamMembers.map((member, i) => (
                 <motion.div
                   key={member.name}
