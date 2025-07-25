@@ -38,7 +38,10 @@ const sendInvitationFlow = ai.defineFlow(
   async ({ email, projectName }) => {
     // Initialize Firebase Admin SDK if not already initialized
     if (!admin.apps.length) {
-      admin.initializeApp();
+      admin.initializeApp({
+        projectId: "orchestrai-dans8",
+        storageBucket: "orchestrai-dans8.firebasestorage.app",
+      });
     }
 
     const { SLACK_BOT_TOKEN, SLACK_CHANNEL_ID, NEXT_PUBLIC_BASE_URL } = process.env;
