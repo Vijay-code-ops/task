@@ -1,3 +1,4 @@
+
 "use client";
 
 import { motion } from "framer-motion";
@@ -105,7 +106,7 @@ export default function AboutPage() {
                   width={600}
                   height={400}
                   className="rounded-lg shadow-lg"
-                  data-ai-hint="AI network"
+                  data-ai-hint="AI orchestration"
                 />
               </div>
             </div>
