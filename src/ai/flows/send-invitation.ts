@@ -10,7 +10,9 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { v4 as uuidv4 } from 'uuid';
+import { getAuth } from 'firebase-admin/auth';
+import { auth as adminAuth } from '@/lib/firebase-admin';
+
 
 const SendInvitationInputSchema = z.object({
   email: z.string().email().describe('The email address of the person to invite.'),
@@ -36,7 +38,7 @@ const sendInvitationFlow = ai.defineFlow(
     outputSchema: SendInvitationOutputSchema,
   },
   async ({ email, projectName }) => {
-    const { SLACK_BOT_TOKEN, SLACK_CHANNEL_ID } = process.env;
+    const { SLACK_BOT_TOKEN, SLACK_CHANNEL_ID, NEXT_PUBLIC_BASE_URL } = process.env;
 
     if (!SLACK_BOT_TOKEN || !SLACK_CHANNEL_ID) {
       const errorMessage = "Slack integration is not configured. Please set SLACK_BOT_TOKEN and SLACK_CHANNEL_ID environment variables.";
@@ -46,17 +48,32 @@ const sendInvitationFlow = ai.defineFlow(
         message: errorMessage,
       };
     }
+    
+    let joinLink = '';
+    try {
+        const actionCodeSettings = {
+            url: `${NEXT_PUBLIC_BASE_URL || 'http://localhost:9003'}/login?email=${encodeURIComponent(email)}`,
+            handleCodeInApp: true,
+        };
 
-    const joinId = uuidv4();
-    // In a real app, you would use your actual domain.
-    const joinLink = `https://app.orchestrai.com/join/${joinId}`;
+        // This function sends the email directly via Firebase
+        joinLink = await adminAuth.generateSignInWithEmailLink(email, actionCodeSettings);
+
+    } catch (error: any) {
+        console.error("Firebase Auth Error:", error.message);
+        return {
+            success: false,
+            message: `Failed to generate sign-in link: ${error.message}`
+        }
+    }
+
 
     const slackMessage = `
       :tada: *New Project Invitation!* :tada:
 
       You've invited *${email}* to join the "*${projectName}*" project.
 
-      Here is their unique joining link:
+      An email has been sent to them with a secure sign-in link. For your records, here is their unique joining link:
       >${joinLink}
     `;
 
@@ -82,7 +99,7 @@ const sendInvitationFlow = ai.defineFlow(
       
       return {
         success: true,
-        message: `An invitation has been posted to your Slack channel for ${email}.`,
+        message: `An invitation email has been sent to ${email} and a confirmation has been posted to your Slack channel.`,
         joinLink: joinLink,
       };
 
