@@ -9,7 +9,7 @@ export type Task = {
   startDate: string; // ISO Date string
   updatedDate: string; // ISO Date string
   recommendations: string;
-  generatedCode?: string;
+  description: string;
 };
 
 export type Dependencies = {

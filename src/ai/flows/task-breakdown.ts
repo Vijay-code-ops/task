@@ -11,7 +11,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { generateCode, type GenerateCodeInput } from './generate-code';
 
 const TeamMemberSchema = z.object({
     name: z.string(),
@@ -45,9 +44,6 @@ const TaskSchema = z.object({
   complexity: z
     .enum(['Low', 'Medium', 'High'])
     .describe('The complexity level of the task.'),
-  generatedCode: z.string().optional().describe(
-      'The generated code snippet for the task, in the appropriate language for the role. The code should be complete and ready to use.'
-    ),
 });
 
 const TaskBreakdownOutputSchema = z.object({
@@ -63,7 +59,6 @@ export async function taskBreakdown(
   return breakdownResult;
 }
 
-
 const taskBreakdownPrompt = ai.definePrompt({
   name: 'taskBreakdownPrompt',
   input: {schema: TaskBreakdownInputSchema},
@@ -74,7 +69,6 @@ For each task, you must perform the following actions:
 2.  **Set Deadlines**: Set a realistic start and end deadline for each task, ensuring all tasks start after the project start date and are completed before the final project deadline.
 3.  **Write Description & Recommendations**: Provide a clear description of the task and a helpful, personalized recommendation on how to best approach it, addressed to the specific person assigned. For example: "Alice (Frontend Developer), you should start by creating the component structure..." or "Bob (Backend), focus on designing the database schema first.".
 4.  **Estimate Complexity**: Estimate the complexity of the task ('Low', 'Medium', or 'High') and the number of hours it would take to complete.
-5.  **Generate Code**: Generate a functional, production-quality code snippet for the task. The language and framework should be appropriate for the assignee's role (e.g., TypeScript/React for Frontend, Node.js for Backend). The code should be a complete starting point.
 
 Project Requirement: {{{projectRequirement}}}
 Available Team Members & Roles: 
