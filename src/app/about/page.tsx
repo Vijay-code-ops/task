@@ -29,9 +29,9 @@ const teamMembers = [
     },
   },
   {
-    name: "Rohan Sharma",
+    name: "Shankar",
     role: "Lead Engineer",
-    avatar: "https://i.pravatar.cc/150?u=a042581f4e29026706d",
+    avatar: "https://storage.googleapis.com/res-block-builder/user_124/1753448839841.png",
      social: {
       twitter: "#",
       linkedin: "#",
