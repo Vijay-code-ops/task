@@ -90,24 +90,14 @@ export default function AboutPage() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5 }}
           >
-            <div className="grid md:grid-cols-2 gap-10 items-center">
-              <div>
+            <div className="grid md:grid-cols-1 gap-10 items-center">
+              <div className="text-center">
                 <h1 className="text-4xl md:text-5xl font-bold tracking-tighter mb-4">
                   Our Mission
                 </h1>
-                <p className="text-lg text-muted-foreground">
+                <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
                   We believe that the best ideas deserve to be brought to life without the friction of traditional project management. OrchestrAI was born from a desire to empower creators, developers, and teams to focus on what they do best—building great things—while intelligent automation handles the rest.
                 </p>
-              </div>
-              <div>
-                <Image
-                  src="https://placehold.co/600x400.png"
-                  alt="AI orchestration"
-                  width={600}
-                  height={400}
-                  className="rounded-lg shadow-lg"
-                  data-ai-hint="AI orchestration"
-                />
               </div>
             </div>
           </motion.div>
