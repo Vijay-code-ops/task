@@ -14,23 +14,17 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, UserPlus, Users, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { useAppContext } from "@/context/app-context";
 
 const invitationFormSchema = z.object({
   email: z.string().email("Please enter a valid email address."),
   projectName: z.string().min(1, "Project name cannot be empty.")
 });
 
-// In a real application, this data would be fetched from a database.
-const teamMembers = [
-    { name: 'Alice', role: 'Frontend Developer' },
-    { name: 'Bob', role: 'Backend Developer' },
-    { name: 'Charlie', role: 'Designer' },
-    { name: 'David', role: 'Project Manager' },
-];
-
 export default function TeamPage() {
   const [isSendingInvite, setIsSendingInvite] = useState(false);
   const { toast } = useToast();
+  const { teamMembers } = useAppContext();
 
   const invitationForm = useForm<z.infer<typeof invitationFormSchema>>({
     resolver: zodResolver(invitationFormSchema),
@@ -67,14 +61,6 @@ export default function TeamPage() {
 
   return (
     <div className="flex-1 flex flex-col h-screen">
-      <header className="p-4 border-b flex items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <Button asChild variant="outline" size="icon">
-            <Link href="/dashboard"><ArrowLeft /></Link>
-          </Button>
-          <h1 className="text-xl font-semibold">Team Management</h1>
-        </div>
-      </header>
       <div className="flex-1 p-4 md:p-6 lg:p-8 overflow-auto">
         <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
             <Card>
@@ -143,4 +129,3 @@ export default function TeamPage() {
     </div>
   );
 }
-

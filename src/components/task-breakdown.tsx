@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -23,6 +24,7 @@ import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
+import { useAppContext } from "@/context/app-context";
 
 const teamMemberSchema = z.object({
   name: z.string().min(1, "Name cannot be empty."),
@@ -40,11 +42,8 @@ const formSchema = z.object({
   }),
 });
 
-type TaskBreakdownProps = {
-  setTasks: (tasks: Task[]) => void;
-};
-
-export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
+export default function TaskBreakdown() {
+  const { setTasks, teamMembers, addTeamMember } = useAppContext();
   const [isLoading, setIsLoading] = useState(false);
   const [isSuggestingRoles, setIsSuggestingRoles] = useState(false);
   const [isGeneratingCode, setIsGeneratingCode] = useState<string | null>(null);
@@ -56,7 +55,7 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
     resolver: zodResolver(formSchema),
     defaultValues: {
       projectRequirement: "",
-      teamMembers: [],
+      teamMembers: teamMembers,
     },
   });
 
@@ -132,6 +131,9 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     setGeneratedTasks([]);
+    // Update global team members state
+    values.teamMembers.forEach(member => addTeamMember(member));
+
     try {
       const result = await taskBreakdown({
           ...values,
@@ -201,7 +203,7 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
                   </Button>
                 </div>
 
-                {suggestedRoles.length > 0 && (
+                {(suggestedRoles.length > 0 || fields.length > 0) && (
                   <div className="space-y-4 rounded-md border p-4">
                      <div className="flex justify-between items-center">
                         <h4 className="font-medium text-sm flex items-center"><Users className="mr-2 h-4 w-4"/> Team</h4>
@@ -237,7 +239,7 @@ export default function TaskBreakdown({ setTasks }: TaskBreakdownProps) {
                                     </SelectTrigger>
                                   </FormControl>
                                   <SelectContent>
-                                    {suggestedRoles.map(role => (
+                                    {[...new Set([...suggestedRoles, ...teamMembers.map(m => m.role)])].map(role => (
                                         <SelectItem key={role} value={role}>{role}</SelectItem>
                                     ))}
                                   </SelectContent>

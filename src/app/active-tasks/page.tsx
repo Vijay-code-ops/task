@@ -1,54 +1,19 @@
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+
+"use client";
+
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { ArrowLeft, Activity, User, Calendar } from "lucide-react";
+import { Activity, User, Calendar } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-
-// In a real application, this data would be fetched from a database and filtered.
-const allTasks: any[] = [
-    // {
-    //     id: "TASK-8782",
-    //     title: "You can't compress the program without quantifying the open-source SSD pixel!",
-    //     status: "In Progress",
-    //     owner: "Alice",
-    //     deadline: "2024-08-15"
-    // },
-    // {
-    //     id: "TASK-7839",
-    //     title: "We need to bypass the neural TCP card!",
-    //     status: "To Do",
-    //     owner: "Bob",
-    //     deadline: "2024-08-20"
-    // },
-    // {
-    //     id: "TASK-5562",
-    //     title: "The SAS interface is down, bypass the open-source pixel so we can back up the PNG bandwidth!",
-    //     status: "In Progress",
-    //     owner: "Charlie",
-    //     deadline: "2024-08-18"
-    // },
-    // {
-    //     id: "TASK-1280",
-    //     title: "Use the neural HDD circuit, then you can parse the cross-platform hard drive!",
-    //     status: "Done",
-    //     owner: "David",
-    //     deadline: "2024-07-30"
-    // }
-];
-
-const activeTasks = allTasks.filter(task => task.status === 'In Progress');
+import { useAppContext } from "@/context/app-context";
 
 export default function ActiveTasksPage() {
+  const { tasks } = useAppContext();
+  const activeTasks = tasks.filter(task => task.status === 'In Progress');
+
   return (
     <div className="flex-1 flex flex-col h-screen">
-      <header className="p-4 border-b flex items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <Button asChild variant="outline" size="icon">
-            <Link href="/"><ArrowLeft /></Link>
-          </Button>
-          <h1 className="text-xl font-semibold">Active Tasks</h1>
-        </div>
-      </header>
       <div className="flex-1 p-4 md:p-6 lg:p-8 overflow-auto">
         <div className="space-y-6">
           {activeTasks.map((task) => (

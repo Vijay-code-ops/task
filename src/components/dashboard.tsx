@@ -1,7 +1,7 @@
+
 "use client";
 
-import { useState } from "react";
-import type { Task, Dependencies } from "@/lib/types";
+import type { Task } from "@/lib/types";
 import { motion, AnimatePresence } from "framer-motion";
 import TaskBreakdown from "@/components/task-breakdown";
 import DependencyMapper from "@/components/dependency-mapper";
@@ -10,8 +10,7 @@ import NaturalLanguageUpdater from "@/components/natural-language-updater";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import ProjectOverview from "./project-overview";
 import TeamDiscussion from "./team-discussion";
-
-const initialTasks: Task[] = [];
+import { useAppContext } from "@/context/app-context";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -42,11 +41,10 @@ const AnimatedCard = ({ children, className }: { children: React.ReactNode, clas
 );
 
 export default function Dashboard() {
-  const [tasks, setTasks] = useState<Task[]>(initialTasks);
-  const [dependencies, setDependencies] = useState<Dependencies>(null);
+  const { tasks, setTasks, dependencies, setDependencies } = useAppContext();
 
   const handleTaskUpdate = (updatedTask: Task) => {
-    setTasks(prevTasks => prevTasks.map(task => task.id === updatedTask.id ? updatedTask : task));
+    setTasks(tasks.map(task => task.id === updatedTask.id ? updatedTask : task));
   };
 
   return (
@@ -99,10 +97,10 @@ export default function Dashboard() {
         
         <div className="lg:col-span-1 space-y-6">
            <AnimatedCard>
-             <TaskBreakdown setTasks={setTasks} />
+             <TaskBreakdown />
            </AnimatedCard>
            <AnimatedCard>
-             <DependencyMapper setDependencies={setDependencies} />
+             <DependencyMapper />
            </AnimatedCard>
            <AnimatedCard>
               <NaturalLanguageUpdater tasks={tasks} onTaskUpdate={handleTaskUpdate} />

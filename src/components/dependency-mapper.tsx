@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -10,20 +11,18 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import type { Dependencies } from "@/lib/types";
 import { Share2, Loader2 } from "lucide-react";
+import { useAppContext } from "@/context/app-context";
 
 const formSchema = z.object({
   projectDescription: z.string().min(10, "Please provide a more detailed project description."),
 });
 
-type DependencyMapperProps = {
-  setDependencies: (dependencies: Dependencies) => void;
-};
 
-export default function DependencyMapper({ setDependencies }: DependencyMapperProps) {
+export default function DependencyMapper() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const { setDependencies } = useAppContext();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
