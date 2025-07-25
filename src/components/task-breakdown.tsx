@@ -48,7 +48,6 @@ export default function TaskBreakdown() {
   const [isSuggestingRoles, setIsSuggestingRoles] = useState(false);
   const [isGeneratingCode, setIsGeneratingCode] = useState<string | null>(null);
   const [suggestedRoles, setSuggestedRoles] = useState<string[]>([]);
-  const [generatedTasks, setGeneratedTasks] = useState<Task[]>([]);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -105,11 +104,11 @@ export default function TaskBreakdown() {
             assigneeRole: teamMember.role,
         });
 
-        const updatedTasks = generatedTasks.map(t =>
-            t.id === task.id ? { ...t, generatedCode: result.code } : t
-        );
-        setGeneratedTasks(updatedTasks);
-        setTasks(updatedTasks);
+        setTasks((currentTasks) => {
+            return currentTasks.map(t =>
+                t.id === task.id ? { ...t, generatedCode: result.code } : t
+            );
+        });
 
         toast({
             title: "Code Generated!",
@@ -130,7 +129,7 @@ export default function TaskBreakdown() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-    setGeneratedTasks([]);
+    setTasks([]);
     // Update global team members state
     values.teamMembers.forEach(member => addTeamMember(member));
 
@@ -146,7 +145,6 @@ export default function TaskBreakdown() {
         status: "To Do",
         updatedDate: new Date().toISOString(),
       }));
-      setGeneratedTasks(tasksWithStatus);
       setTasks(tasksWithStatus);
       toast({
         title: "Tasks Generated",
@@ -356,11 +354,11 @@ export default function TaskBreakdown() {
             </Button>
           </form>
         </Form>
-        {generatedTasks.length > 0 && (
+        {useAppContext().tasks.length > 0 && (
            <div className="mt-6">
             <h3 className="font-semibold mb-4">Generated Tasks</h3>
             <Accordion type="single" collapsible className="w-full">
-              {generatedTasks.map(task => (
+              {useAppContext().tasks.map(task => (
                 <AccordionItem value={task.id} key={task.id}>
                   <AccordionTrigger>
                     <div className="flex-1 text-left">
