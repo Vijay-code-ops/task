@@ -43,7 +43,7 @@ const formSchema = z.object({
 });
 
 export default function TaskBreakdown() {
-  const { setTasks, teamMembers, addTeamMember } = useAppContext();
+  const { tasks, setTasks, teamMembers, addTeamMember } = useAppContext();
   const [isLoading, setIsLoading] = useState(false);
   const [isSuggestingRoles, setIsSuggestingRoles] = useState(false);
   const [isGeneratingCode, setIsGeneratingCode] = useState<string | null>(null);
@@ -354,11 +354,11 @@ export default function TaskBreakdown() {
             </Button>
           </form>
         </Form>
-        {useAppContext().tasks.length > 0 && (
+        {tasks.length > 0 && (
            <div className="mt-6">
             <h3 className="font-semibold mb-4">Generated Tasks</h3>
             <Accordion type="single" collapsible className="w-full">
-              {useAppContext().tasks.map(task => (
+              {tasks.map(task => (
                 <AccordionItem value={task.id} key={task.id}>
                   <AccordionTrigger>
                     <div className="flex-1 text-left">
@@ -404,7 +404,7 @@ export default function TaskBreakdown() {
 
                       {task.generatedCode && (
                           <div className="mt-4 rounded-md bg-background border p-4">
-                              <pre className="text-xs text-wrap">
+                              <pre className="text-xs text-wrap whitespace-pre-wrap">
                                 <code>{task.generatedCode}</code>
                               </pre>
                           </div>
@@ -420,3 +420,5 @@ export default function TaskBreakdown() {
     </Card>
   );
 }
+
+    
