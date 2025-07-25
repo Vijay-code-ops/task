@@ -101,11 +101,11 @@ export default function AboutPage() {
               <div>
                 <Image
                   src="https://placehold.co/600x400.png"
-                  alt="Team working"
+                  alt="AI orchestration"
                   width={600}
                   height={400}
                   className="rounded-lg shadow-lg"
-                  data-ai-hint="team collaboration"
+                  data-ai-hint="AI network"
                 />
               </div>
             </div>
