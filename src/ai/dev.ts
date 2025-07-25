@@ -9,3 +9,4 @@ import '@/ai/flows/role-suggestion.ts';
 import '@/ai/flows/send-message.ts';
 import '@/ai/flows/send-invitation.ts';
 import '@/ai/flows/generate-code.ts';
+import '@/ai/flows/send-email-signin-link.ts';

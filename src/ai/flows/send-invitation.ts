@@ -10,7 +10,8 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import * as admin from 'firebase-admin';
+import { sendEmailSignInLink } from './send-email-signin-link';
+
 
 const SendInvitationInputSchema = z.object({
   email: z.string().email().describe('The email address of the person to invite.'),
@@ -36,15 +37,8 @@ const sendInvitationFlow = ai.defineFlow(
     outputSchema: SendInvitationOutputSchema,
   },
   async ({ email, projectName }) => {
-    // Initialize Firebase Admin SDK if not already initialized
-    if (!admin.apps.length) {
-      admin.initializeApp({
-        projectId: "orchestrai-dans8",
-        storageBucket: "orchestrai-dans8.firebasestorage.app",
-      });
-    }
-
-    const { SLACK_BOT_TOKEN, SLACK_CHANNEL_ID, NEXT_PUBLIC_BASE_URL } = process.env;
+    
+    const { SLACK_BOT_TOKEN, SLACK_CHANNEL_ID } = process.env;
 
     if (!SLACK_BOT_TOKEN || !SLACK_CHANNEL_ID) {
       const errorMessage = "Slack integration is not configured. Please set SLACK_BOT_TOKEN and SLACK_CHANNEL_ID environment variables.";
@@ -55,23 +49,16 @@ const sendInvitationFlow = ai.defineFlow(
       };
     }
     
-    let joinLink = '';
-    try {
-        const actionCodeSettings = {
-            url: `${NEXT_PUBLIC_BASE_URL || 'http://localhost:9003'}/login?email=${encodeURIComponent(email)}`,
-            handleCodeInApp: true,
-        };
+    const emailResult = await sendEmailSignInLink({ email });
 
-        // This function sends the email directly via Firebase
-        joinLink = await admin.auth().generateSignInWithEmailLink(email, actionCodeSettings);
-
-    } catch (error: any) {
-        console.error("Firebase Auth Error:", error.message);
+    if (!emailResult.success || !emailResult.joinLink) {
         return {
             success: false,
-            message: `Failed to generate sign-in link: ${error.message}`
+            message: emailResult.message || 'Failed to generate sign-in link.',
         }
     }
+    
+    const joinLink = emailResult.joinLink;
 
 
     const slackMessage = `
