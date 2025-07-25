@@ -12,11 +12,6 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import * as admin from 'firebase-admin';
 
-// Initialize Firebase Admin SDK if not already initialized
-if (!admin.apps.length) {
-  admin.initializeApp();
-}
-
 const SendInvitationInputSchema = z.object({
   email: z.string().email().describe('The email address of the person to invite.'),
   projectName: z.string().describe('The name of the project they are being invited to.'),
@@ -41,6 +36,11 @@ const sendInvitationFlow = ai.defineFlow(
     outputSchema: SendInvitationOutputSchema,
   },
   async ({ email, projectName }) => {
+    // Initialize Firebase Admin SDK if not already initialized
+    if (!admin.apps.length) {
+      admin.initializeApp();
+    }
+
     const { SLACK_BOT_TOKEN, SLACK_CHANNEL_ID, NEXT_PUBLIC_BASE_URL } = process.env;
 
     if (!SLACK_BOT_TOKEN || !SLACK_CHANNEL_ID) {
