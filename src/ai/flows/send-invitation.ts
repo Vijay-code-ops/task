@@ -10,9 +10,12 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { getAuth } from 'firebase-admin/auth';
-import { auth as adminAuth } from '@/lib/firebase-admin';
+import * as admin from 'firebase-admin';
 
+// Initialize Firebase Admin SDK if not already initialized
+if (!admin.apps.length) {
+  admin.initializeApp();
+}
 
 const SendInvitationInputSchema = z.object({
   email: z.string().email().describe('The email address of the person to invite.'),
@@ -57,7 +60,7 @@ const sendInvitationFlow = ai.defineFlow(
         };
 
         // This function sends the email directly via Firebase
-        joinLink = await adminAuth.generateSignInWithEmailLink(email, actionCodeSettings);
+        joinLink = await admin.auth().generateSignInWithEmailLink(email, actionCodeSettings);
 
     } catch (error: any) {
         console.error("Firebase Auth Error:", error.message);
