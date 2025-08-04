@@ -49,19 +49,19 @@ export default function Dashboard() {
 
   return (
     <motion.div 
-      className="flex-1 flex flex-col items-center p-4 md:p-6 lg:p-8 space-y-6 bg-muted/20"
+      className="flex-1 flex flex-col items-center py-4 md:py-6 lg:py-8 space-y-6 bg-muted/20"
       variants={containerVariants}
       initial="hidden"
       animate="visible"
     >
         {tasks.length === 0 ? (
-             <div className="w-full max-w-2xl">
+             <div className="w-full">
                 <AnimatedCard>
                     <TaskBreakdown />
                 </AnimatedCard>
              </div>
         ) : (
-            <div className="w-full space-y-6">
+            <div className="w-full space-y-6 px-4 md:px-6 lg:px-8">
                 <AnimatedCard>
                     <ProjectOverview tasks={tasks} />
                 </AnimatedCard>
