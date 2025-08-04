@@ -49,68 +49,74 @@ export default function Dashboard() {
 
   return (
     <motion.div 
-      className="flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 bg-muted/20"
+      className="flex-1 flex flex-col items-center p-4 md:p-6 lg:p-8 space-y-6 bg-muted/20"
       variants={containerVariants}
       initial="hidden"
       animate="visible"
     >
-      <AnimatedCard>
-        <ProjectOverview tasks={tasks} />
-      </AnimatedCard>
+        {tasks.length === 0 ? (
+             <div className="w-full max-w-2xl">
+                <AnimatedCard>
+                    <TaskBreakdown />
+                </AnimatedCard>
+             </div>
+        ) : (
+            <div className="w-full space-y-6">
+                <AnimatedCard>
+                    <ProjectOverview tasks={tasks} />
+                </AnimatedCard>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        <div className="lg:col-span-2 space-y-6">
-          <AnimatedCard>
-             <GanttChart tasks={tasks} />
-          </AnimatedCard>
-          <AnimatePresence>
-            {dependencies && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-              >
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Inferred Dependencies</CardTitle>
-                        <CardDescription>AI-generated task relationships, critical path, and blockers.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="grid md:grid-cols-3 gap-4 text-sm">
-                        <div>
-                            <h3 className="font-semibold mb-2">Dependencies</h3>
-                            <pre className="p-3 bg-muted rounded-md whitespace-pre-wrap font-sans">{dependencies.dependencies}</pre>
-                        </div>
-                        <div>
-                            <h3 className="font-semibold mb-2">Critical Path</h3>
-                            <p className="p-3 bg-muted rounded-md">{dependencies.criticalPath}</p>
-                        </div>
-                        <div>
-                            <h3 className="font-semibold mb-2">Blockers</h3>
-                            <p className="p-3 bg-muted rounded-md">{dependencies.blockers}</p>
-                        </div>
-                    </CardContent>
-                </Card>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-        
-        <div className="lg:col-span-1 space-y-6">
-           <AnimatedCard>
-             <TaskBreakdown />
-           </AnimatedCard>
-           <AnimatedCard>
-             <DependencyMapper />
-           </AnimatedCard>
-           <AnimatedCard>
-              <NaturalLanguageUpdater tasks={tasks} onTaskUpdate={handleTaskUpdate} />
-           </AnimatedCard>
-        </div>
-      </div>
-      
-      <AnimatedCard>
-        <TeamDiscussion tasks={tasks} />
-      </AnimatedCard>
+                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                    <div className="lg:col-span-2 space-y-6">
+                    <AnimatedCard>
+                        <GanttChart tasks={tasks} />
+                    </AnimatedCard>
+                    <AnimatePresence>
+                        {dependencies && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -20 }}
+                        >
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>Inferred Dependencies</CardTitle>
+                                    <CardDescription>AI-generated task relationships, critical path, and blockers.</CardDescription>
+                                </CardHeader>
+                                <CardContent className="grid md:grid-cols-3 gap-4 text-sm">
+                                    <div>
+                                        <h3 className="font-semibold mb-2">Dependencies</h3>
+                                        <pre className="p-3 bg-muted rounded-md whitespace-pre-wrap font-sans">{dependencies.dependencies}</pre>
+                                    </div>
+                                    <div>
+                                        <h3 className="font-semibold mb-2">Critical Path</h3>
+                                        <p className="p-3 bg-muted rounded-md">{dependencies.criticalPath}</p>
+                                    </div>
+                                    <div>
+                                        <h3 className="font-semibold mb-2">Blockers</h3>
+                                        <p className="p-3 bg-muted rounded-md">{dependencies.blockers}</p>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        </motion.div>
+                        )}
+                    </AnimatePresence>
+                    </div>
+                    
+                    <div className="lg:col-span-1 space-y-6">
+                        <AnimatedCard>
+                            <DependencyMapper />
+                        </AnimatedCard>
+                        <AnimatedCard>
+                            <NaturalLanguageUpdater tasks={tasks} onTaskUpdate={handleTaskUpdate} />
+                        </AnimatedCard>
+                    </div>
+                </div>
+                 <AnimatedCard>
+                    <TeamDiscussion tasks={tasks} />
+                </AnimatedCard>
+            </div>
+        )}
 
     </motion.div>
   );
